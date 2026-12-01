@@ -77,7 +77,7 @@ void inicializarJogo(Jogo &jogo) {
     jogo.timerSentinela = 0.0f;
     jogo.timerSpawnDoces = 0.0f;
     jogo.indiceCutscene = 0;
-    jogo.totalCutscenes = 3;
+    jogo.totalCutscenes = 9;
     jogo.nomeJogador = "Jogador";
     jogo.digitandoNome = false;
     jogo.mensagemErro = "";
@@ -124,7 +124,7 @@ void inicializarJogo(Jogo &jogo) {
     jogo.geloSprite = LoadTexture("Assets/images/gelo.png");
     GenTextureMipmaps(&jogo.geloSprite);
     SetTextureFilter(jogo.geloSprite, TEXTURE_FILTER_TRILINEAR);
-    jogo.paredesSprite = LoadTexture("Assets/images/arbusto.png");
+    jogo.paredesSprite = LoadTexture("Assets/images/parede.png");
     GenTextureMipmaps(&jogo.paredesSprite);
     SetTextureFilter(jogo.paredesSprite, TEXTURE_FILTER_TRILINEAR);
     jogo.chaoSprite = LoadTexture("Assets/images/chao.png");
@@ -133,6 +133,30 @@ void inicializarJogo(Jogo &jogo) {
     jogo.carameloSprite = LoadTexture("Assets/images/caramelo.png");
     GenTextureMipmaps(&jogo.carameloSprite);
     SetTextureFilter(jogo.carameloSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.pisogeloSprite = LoadTexture("Assets/images/pisogelo.png");
+    GenTextureMipmaps(&jogo.pisogeloSprite);
+    SetTextureFilter(jogo.pisogeloSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.coracaoSprite = LoadTexture("Assets/images/coracao.png");
+    GenTextureMipmaps(&jogo.coracaoSprite);
+    SetTextureFilter(jogo.coracaoSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.frangoSprite = LoadTexture("Assets/images/frango.png");
+    GenTextureMipmaps(&jogo.frangoSprite);
+    SetTextureFilter(jogo.frangoSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.portaASprite = LoadTexture("Assets/images/portaA.png");
+    GenTextureMipmaps(&jogo.portaASprite);
+    SetTextureFilter(jogo.portaASprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.portaFSprite = LoadTexture("Assets/images/portaF.png");
+    GenTextureMipmaps(&jogo.portaFSprite);
+    SetTextureFilter(jogo.portaFSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.saidaSprite = LoadTexture("Assets/images/saida.png");
+    GenTextureMipmaps(&jogo.saidaSprite);
+    SetTextureFilter(jogo.saidaSprite, TEXTURE_FILTER_TRILINEAR);
+    for (int i = 0; i < 7; i++) {
+        const char *caminho = TextFormat("Assets/images/cutscene/cena %02d.png", i + 1);
+        jogo.cutsceneSprites[i] = LoadTexture(caminho);
+        GenTextureMipmaps(&jogo.cutsceneSprites[i]);
+        SetTextureFilter(jogo.cutsceneSprites[i], TEXTURE_FILTER_TRILINEAR);
+    }
 
 
     if (FileExists("Assets/sounds/click.wav")) {
@@ -189,6 +213,15 @@ void finalizarJogo(Jogo &jogo) {
     UnloadTexture(jogo.paredesSprite);
     UnloadTexture(jogo.chaoSprite);
     UnloadTexture(jogo.carameloSprite);
+    UnloadTexture(jogo.pisogeloSprite);
+    UnloadTexture(jogo.coracaoSprite);
+    UnloadTexture(jogo.frangoSprite);
+    UnloadTexture(jogo.portaASprite);
+    UnloadTexture(jogo.portaFSprite);
+    UnloadTexture(jogo.saidaSprite);
+    for (int i = 0; i < 7; i++) {
+        UnloadTexture(jogo.cutsceneSprites[i]);
+    }
 }
 
 void iniciarFase(Jogo &jogo, int faseNum) {
@@ -397,19 +430,19 @@ void atualizarJogo(Jogo &jogo, float dt) {
     }
 
     if (jogo.estado == ESTADO_CUTSCENE) {
-        int cx = (LARGURA_JANELA - 900) / 2;
-        int cy = 70;
-        int bx = cx + 900 - 90 - 40;
-        int by = cy + 430 - 50 - 20;
+        bool interagiuMouse = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
+                              IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) ||
+                              IsMouseButtonPressed(MOUSE_BUTTON_MIDDLE);
+        bool interagiuTecla = false;
+        while (GetKeyPressed() != 0) {
+            interagiuTecla = true;
+        }
 
-        Vector2 mouse = GetMousePosition();
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 90, 50})) {
-                tocarClick(jogo);
-                jogo.indiceCutscene++;
-                if (jogo.indiceCutscene >= jogo.totalCutscenes) {
-                    jogo.estado = ESTADO_TUTORIAL;
-                }
+        if (interagiuMouse || interagiuTecla) {
+            tocarClick(jogo);
+            jogo.indiceCutscene++;
+            if (jogo.indiceCutscene >= jogo.totalCutscenes) {
+                jogo.estado = ESTADO_TUTORIAL;
             }
         }
         return;
@@ -753,39 +786,51 @@ void desenharJogo(const Jogo &jogo) {
     if (jogo.estado == ESTADO_CUTSCENE) {
         ClearBackground((Color){25, 18, 30, 255});
 
-        int cx = (LARGURA_JANELA - 900) / 2;
-        int cy = 70;
-        int bx = cx + 900 - 90 - 40;
-        int by = cy + 430 - 50 - 20;
+        int boxW = 1040;
+        int boxH = 820;
+        int cx = (LARGURA_JANELA - boxW) / 2;
+        int cy = (ALTURA_JANELA - boxH) / 2;
+        int bx = cx + boxW - 90 - 40;
+        int by = cy + boxH - 50 - 18;
         int centerX = LARGURA_JANELA / 2;
 
-        DrawRectangle(cx, cy, 900, 430, (Color){45, 32, 50, 255});
-        DrawRectangleLines(cx, cy, 900, 430, (Color){200, 160, 210, 255});
+        DrawRectangle(cx, cy, boxW, boxH, (Color){45, 32, 50, 255});
+        DrawRectangleLines(cx, cy, boxW, boxH, (Color){200, 160, 210, 255});
 
         const char *tit = TextFormat("HISTORIA - PARTE %d DE %d", jogo.indiceCutscene + 1, jogo.totalCutscenes);
         int titW = MeasureText(tit, 24);
-        DrawText(tit, (LARGURA_JANELA - titW) / 2, cy + 30, 24, (Color){255, 182, 193, 255});
+        DrawText(tit, (LARGURA_JANELA - titW) / 2, cy + 22, 24, (Color){255, 182, 193, 255});
 
-        if (jogo.indiceCutscene == 0) {
-            DrawText("Oiee essa e a demo!", cx + 60, cy + 110, 22, WHITE);
-            DrawText("Esse e o Guloso,", cx + 60, cy + 150, 22, WHITE);
-            DrawText("ele nao e fofinho?", cx + 60, cy + 190, 22, WHITE);
-            DrawCircle(centerX, cy + 310, 40, (Color){255, 215, 0, 255});
-            DrawCircle(centerX - 15, cy + 300, 5, BLACK);
-            DrawCircle(centerX + 15, cy + 300, 5, BLACK);
-            DrawCircleSector((Vector2){(float)centerX, (float)cy + 315}, 20.0f, 0, 180, 10, RED);
-        } else if (jogo.indiceCutscene == 1) {
-            DrawText("Voce tem que catar todos os docinhos", cx + 60, cy + 110, 22, WHITE);
-            DrawText("para sobreviver e manter suas energias. O Guloso tem que", cx + 60, cy + 150, 22, WHITE);
-            DrawText("se alimentar constantemente dos docinhos pelo caminho.", cx + 60, cy + 190, 22, WHITE);
-            DrawText("Cuidado: se a fome zerar, ele perde uma de suas 3 vidas!", cx + 60, cy + 230, 22, (Color){255, 140, 140, 255});
+        if (jogo.indiceCutscene >= 0 && jogo.indiceCutscene < 7) {
+            int imgW = 900;
+            int imgH = 675;
+            int imgX = cx + (boxW - imgW) / 2;
+            int imgY = cy + 62;
+            Texture2D tex = jogo.cutsceneSprites[jogo.indiceCutscene];
+            if (tex.id > 0) {
+                Rectangle origem = { 0.0f, 0.0f, (float)tex.width, (float)tex.height };
+                Rectangle destino = { (float)imgX, (float)imgY, (float)imgW, (float)imgH };
+                DrawTexturePro(tex, origem, destino, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            }
+            DrawRectangleLines(imgX, imgY, imgW, imgH, (Color){200, 160, 210, 255});
+        } else if (jogo.indiceCutscene == 7) {
+            DrawText("Voce deve pegar todos os docinhos indicados por fase", cx + 70, cy + 160, 22, WHITE);
+            DrawText("para sobreviver e manter suas energias. O Guloso tem que", cx + 70, cy + 205, 22, WHITE);
+            DrawText("se alimentar constantemente dos docinhos pelo caminho.", cx + 70, cy + 250, 22, WHITE);
+            DrawText("Cuidado: se a fome zerar, ele perde uma de suas 3 vidas!", cx + 70, cy + 305, 22, (Color){255, 140, 140, 255});
         } else {
-            DrawText("A chave para escapar de cada setor e o raro DOCE DOURADO.", cx + 60, cy + 110, 22, WHITE);
-            DrawText("Colete a cota necessaria de doces para faze-lo surgir,", cx + 60, cy + 150, 22, WHITE);
-            DrawText("pegue o Doce Dourado e corra para o portal da Saida (S)!", cx + 60, cy + 190, 22, WHITE);
-            DrawCircle(centerX, cy + 300, 30, (Color){255, 215, 0, 255});
-            DrawCircleLines(centerX, cy + 300, 30, WHITE);
+            DrawText("A chave para escapar de cada setor e o raro DOCE DOURADO.", cx + 70, cy + 160, 22, WHITE);
+            DrawText("Colete a cota necessaria de doces para faze-lo surgir,", cx + 70, cy + 205, 22, WHITE);
+            DrawText("pegue o Doce Dourado e corra para o portal da Saida (S)!", cx + 70, cy + 250, 22, WHITE);
+            if (jogo.DoceDouradoSprite.id > 0) {
+                int doceTam = 120;
+                Rectangle origem = { 0.0f, 0.0f, (float)jogo.DoceDouradoSprite.width, (float)jogo.DoceDouradoSprite.height };
+                Rectangle destino = { (float)(centerX - doceTam / 2), (float)(cy + 340), (float)doceTam, (float)doceTam };
+                DrawTexturePro(jogo.DoceDouradoSprite, origem, destino, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+            }
         }
+
+        DrawText("Clique com o mouse ou aperte qualquer tecla para continuar", cx + 70, cy + boxH - 48, 18, (Color){230, 210, 235, 255});
 
         DrawRectangle(bx, by, 90, 50, (Color){115, 185, 135, 255});
         DrawRectangleLines(bx, by, 90, 50, (Color){220, 245, 230, 255});
@@ -884,12 +929,12 @@ void desenharJogo(const Jogo &jogo) {
         return;
     }
 
-    desenharCenario(jogo.faseAtual, jogo.portaAberta, jogo.boloSprite, jogo.sorveteInimigoSprite, jogo.paredesSprite, jogo.chaoSprite, jogo.carameloSprite);
+    desenharCenario(jogo.faseAtual, jogo.portaAberta, jogo.boloSprite, jogo.sorveteInimigoSprite, jogo.paredesSprite, jogo.chaoSprite, jogo.carameloSprite, jogo.pisogeloSprite, jogo.portaASprite, jogo.portaFSprite, jogo.saidaSprite);
     desenharDoces(jogo.doces, jogo.balaSprite, jogo.chocolateSprite, jogo.donutSprite, jogo.jujubaSprite, jogo.pirulitoSprite, jogo.DoceDouradoSprite);
     desenharInimigos(jogo.inimigos, jogo.cupcakeInimigoSprite, jogo.rocamboleInimigoSprite);
     desenharProjeteis(jogo.projeteis, jogo.geloSprite);
     desenharGuloso(jogo.guloso, jogo.gulosoSprite);
-    desenharPainel(jogo.guloso, jogo.numeroFase, jogo.tempoFase, jogo.faseAtual.metaDoces);
+    desenharPainel(jogo.guloso, jogo.numeroFase, jogo.tempoFase, jogo.faseAtual.metaDoces, jogo.coracaoSprite, jogo.frangoSprite);
 
     if (jogo.estado == ESTADO_PAUSA) {
         DrawRectangle(0, 0, LARGURA_JANELA, ALTURA_JANELA, (Color){15, 10, 20, 180});

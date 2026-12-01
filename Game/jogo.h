@@ -41,6 +41,13 @@ struct Jogo {
     Texture2D paredesSprite;
     Texture2D chaoSprite;
     Texture2D carameloSprite;
+    Texture2D pisogeloSprite;
+    Texture2D coracaoSprite;
+    Texture2D frangoSprite;
+    Texture2D portaASprite;
+    Texture2D portaFSprite;
+    Texture2D saidaSprite;
+    Texture2D cutsceneSprites[7];
     vector<Inimigo> inimigos;
     vector<Projetil> projeteis;
     vector<DoceItem> doces;
