@@ -4,7 +4,21 @@
 
 using namespace std;
 
-void desenharCenario(const Fase &fase, bool portaAberta) {
+static void desenharSpriteCelula(Texture2D textura, float x, float y) {
+    Rectangle origem = {
+        0.0f, 0.0f,
+        (float)textura.width,
+        (float)textura.height
+    };
+    Rectangle destino = {
+        x, y,
+        (float)TAM_CELULA, (float)TAM_CELULA
+    };
+    Vector2 pivo = { 0.0f, 0.0f };
+    DrawTexturePro(textura, origem, destino, pivo, 0.0f, WHITE);
+}
+
+void desenharCenario(const Fase &fase, bool portaAberta, Texture2D boloSprite, Texture2D sorveteInimigoSprite, Texture2D paredesSprite, Texture2D chaoSprite, Texture2D carameloSprite, Texture2D pisogeloSprite, Texture2D portaASprite, Texture2D portaFSprite, Texture2D saidaSprite) {
     ClearBackground((Color){245, 240, 235, 255});
 
     for (int l = 0; l < LINHAS; l++) {
@@ -13,40 +27,22 @@ void desenharCenario(const Fase &fase, bool portaAberta) {
             int y = l * TAM_CELULA;
             int cel = fase.mapa[l][c];
 
-            DrawRectangleLines(x, y, TAM_CELULA, TAM_CELULA, (Color){230, 220, 215, 255});
+            desenharSpriteCelula(chaoSprite, (float)x, (float)y);
 
             if (cel == PAREDE_FIXA) {
-                DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){150, 75, 45, 255});
-                DrawRectangleLines(x, y, TAM_CELULA, TAM_CELULA, (Color){110, 50, 30, 255});
-                DrawLine(x, y + TAM_CELULA / 2, x + TAM_CELULA, y + TAM_CELULA / 2, (Color){110, 50, 30, 255});
-                DrawLine(x + TAM_CELULA / 2, y, x + TAM_CELULA / 2, y + TAM_CELULA / 2, (Color){110, 50, 30, 255});
+                desenharSpriteCelula(paredesSprite, (float)x, (float)y);
             } else if (cel == CAMPO_ELETRICO) {
-                DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){210, 130, 40, 220});
-                DrawCircle(x + TAM_CELULA / 2, y + TAM_CELULA / 2, 3, (Color){170, 95, 25, 255});
+                desenharSpriteCelula(carameloSprite, (float)x, (float)y);
             } else if (cel == ESTACAO_ENERGIA) {
-                DrawLine(x + TAM_CELULA / 2, y + TAM_CELULA / 2, x + TAM_CELULA / 2, y + TAM_CELULA - 2, WHITE);
-                DrawCircle(x + TAM_CELULA / 2, y + TAM_CELULA / 3, 5, (Color){255, 60, 130, 255});
-                DrawCircle(x + TAM_CELULA / 2, y + TAM_CELULA / 3, 2, WHITE);
+                desenharSpriteCelula(boloSprite, (float)x, (float)y);
             } else if (cel == SAIDA) {
-                Color corSaida = (Color){60, 180, 75, 255};
-                DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, corSaida);
-                DrawRectangleLines(x + 2, y + 2, TAM_CELULA - 4, TAM_CELULA - 4, WHITE);
-                DrawText("S", x + 6, y + 3, 14, WHITE);
+                desenharSpriteCelula(saidaSprite, (float)x, (float)y);
             } else if (cel == OBS_BASICO) {
-                DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){170, 230, 255, 200});
-                DrawLine(x + 3, y + 15, x + 17, y + 5, WHITE);
+                desenharSpriteCelula(pisogeloSprite, (float)x, (float)y);
             } else if (cel == OBS_INTER) {
-                if (portaAberta) {
-                    DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){130, 220, 130, 160});
-                    DrawRectangleLines(x + 2, y + 2, TAM_CELULA - 4, TAM_CELULA - 4, DARKGREEN);
-                } else {
-                    DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){180, 40, 40, 230});
-                    DrawRectangleLines(x, y, TAM_CELULA, TAM_CELULA, MAROON);
-                    DrawLine(x + 2, y + 2, x + TAM_CELULA - 2, y + TAM_CELULA - 2, WHITE);
-                }
+                desenharSpriteCelula(portaAberta ? portaASprite : portaFSprite, (float)x, (float)y);
             } else if (cel == OBS_ESPECIAL) {
-                DrawRectangle(x + 2, y + 2, TAM_CELULA - 4, TAM_CELULA - 4, (Color){90, 60, 45, 255});
-                DrawCircle(x + TAM_CELULA / 2, y + TAM_CELULA / 2, 4, (Color){210, 105, 30, 255});
+                desenharSpriteCelula(sorveteInimigoSprite, (float)x, (float)y);
             } else if (cel == PERIGO) {
                 DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){240, 100, 100, 180});
             }
@@ -54,96 +50,130 @@ void desenharCenario(const Fase &fase, bool portaAberta) {
     }
 }
 
-void desenharGuloso(const Guloso &guloso) {
-    int cx = guloso.coluna * TAM_CELULA + TAM_CELULA / 2;
-    int cy = guloso.linha * TAM_CELULA + TAM_CELULA / 2;
-
+void desenharGuloso(const Guloso &guloso, Texture2D textura) {
     if (guloso.tempoInvulneravel > 0.0f) {
-        if ((int)(guloso.tempoInvulneravel * 10) % 2 == 0) return;
+        if ((int)(guloso.tempoInvulneravel * 10) % 2 == 0) return; //pisca qd invulneravel
     }
+    float x = (float)(guloso.coluna * TAM_CELULA);
+    float y = (float)(guloso.linha * TAM_CELULA);
 
-    DrawCircle(cx, cy, 8, (Color){255, 215, 0, 255});
-    DrawCircleLines(cx, cy, 8, (Color){180, 130, 0, 255});
 
-    DrawCircle(cx - 3, cy - 2, 1, BLACK);
-    DrawCircle(cx + 3, cy - 2, 1, BLACK);
+    Rectangle origem = { 
+        0.0f, 0.0f, 
+        (float)textura.width, 
+        (float)textura.height 
+    };
 
-    DrawCircleSector((Vector2){(float)cx, (float)cy + 1.0f}, 4.0f, 0, 180, 8, (Color){200, 50, 50, 255});
+    Rectangle destino = { 
+        x, y, 
+        (float)TAM_CELULA, (float)TAM_CELULA 
+    };
+
+    Vector2 pivo = { 0.0f, 0.0f };
+
+    DrawTexturePro(textura, origem, destino, pivo, 0.0f, WHITE);
 }
 
-void desenharInimigos(const vector<Inimigo> &inimigos) {
+void desenharInimigos(const vector<Inimigo> &inimigos, Texture2D cupcakeInimigoSprite, Texture2D rocamboleInimigoSprite) {
     for (const auto &ini : inimigos) {
-        int cx = ini.coluna * TAM_CELULA + TAM_CELULA / 2;
-        int cy = ini.linha * TAM_CELULA + TAM_CELULA / 2;
-
         if (ini.tipo == PATRULHEIRO) {
-            DrawRectangle(cx - 7, cy - 7, 14, 14, (Color){70, 130, 180, 255});
-            DrawRectangleLines(cx - 7, cy - 7, 14, 14, (Color){30, 60, 100, 255});
-            DrawCircle(cx, cy, 3, YELLOW);
+            float x = (float)(ini.coluna * TAM_CELULA);
+            float y = (float)(ini.linha * TAM_CELULA);
+            Rectangle origem = { 
+                0.0f, 0.0f, 
+                (float)cupcakeInimigoSprite.width, 
+                (float)cupcakeInimigoSprite.height 
+            };
+            Rectangle destino = { 
+                x, y, 
+                (float)TAM_CELULA, (float)TAM_CELULA 
+            };
+            Vector2 pivo = { 0.0f, 0.0f };
+            DrawTexturePro(cupcakeInimigoSprite, origem, destino, pivo, 0.0f, WHITE);
         } else if (ini.tipo == PERSEGUIDOR) {
-            DrawCircle(cx, cy, 8, (Color){220, 20, 60, 255});
-            DrawCircleLines(cx, cy, 8, MAROON);
-            DrawCircle(cx - 3, cy - 2, 2, WHITE);
-            DrawCircle(cx + 3, cy - 2, 2, WHITE);
-            DrawCircle(cx - 3, cy - 2, 1, BLACK);
-            DrawCircle(cx + 3, cy - 2, 1, BLACK);
+            float x = (float)(ini.coluna * TAM_CELULA);
+            float y = (float)(ini.linha * TAM_CELULA);
+            Rectangle origem = { 
+                0.0f, 0.0f, 
+                (float)rocamboleInimigoSprite.width, 
+                (float)rocamboleInimigoSprite.height 
+            };
+            Rectangle destino = { 
+                x, y, 
+                (float)TAM_CELULA, (float)TAM_CELULA 
+            };
+            Vector2 pivo = { 0.0f, 0.0f };
+            DrawTexturePro(rocamboleInimigoSprite, origem, destino, pivo, 0.0f, WHITE);
         }
     }
 }
 
-void desenharProjeteis(const vector<Projetil> &projeteis) {
+void desenharProjeteis(const vector<Projetil> &projeteis, Texture2D geloSprite) {
     for (const auto &p : projeteis) {
         if (!p.ativo) continue;
-        DrawCircle((int)p.x, (int)p.y, 4, (Color){160, 82, 45, 255});
-        DrawCircleLines((int)p.x, (int)p.y, 4, WHITE);
+        Rectangle origem = { 
+            0.0f, 0.0f, 
+            (float)geloSprite.width, 
+            (float)geloSprite.height 
+        };
+        Rectangle destino = { 
+            p.x, p.y, 
+            (float)TAM_CELULA, (float)TAM_CELULA 
+        };
+        Vector2 pivo = { (float)TAM_CELULA / 2.0f, (float)TAM_CELULA / 2.0f };
+        DrawTexturePro(geloSprite, origem, destino, pivo, 0.0f, WHITE);
     }
 }
 
-void desenharDoces(const vector<DoceItem> &doces) {
+void desenharDoces(const vector<DoceItem> &doces, Texture2D doceBala, Texture2D doceChocolate, Texture2D doceRosquinha, Texture2D doceJujuba, Texture2D docePirulito, Texture2D doceDourado) {
     for (const auto &d : doces) {
         if (!d.ativo) continue;
-        int cx = d.coluna * TAM_CELULA + TAM_CELULA / 2;
-        int cy = d.linha * TAM_CELULA + TAM_CELULA / 2;
 
+        Texture2D textura;
         switch (d.tipo) {
             case DOCE_BALA:
-                DrawCircle(cx, cy, 5, (Color){255, 75, 75, 255});
-                DrawCircleLines(cx, cy, 5, WHITE);
-                DrawTriangle((Vector2){(float)cx - 7, (float)cy - 3}, (Vector2){(float)cx - 7, (float)cy + 3}, (Vector2){(float)cx - 4, (float)cy}, WHITE);
-                DrawTriangle((Vector2){(float)cx + 7, (float)cy - 3}, (Vector2){(float)cx + 4, (float)cy}, (Vector2){(float)cx + 7, (float)cy + 3}, WHITE);
+                textura = doceBala;
                 break;
             case DOCE_CHOCOLATE:
-                DrawRectangle(cx - 6, cy - 5, 12, 10, (Color){105, 50, 25, 255});
-                DrawRectangleLines(cx - 6, cy - 5, 12, 10, (Color){70, 30, 15, 255});
-                DrawLine(cx, cy - 5, cx, cy + 5, (Color){140, 75, 40, 255});
+                textura = doceChocolate;
                 break;
             case DOCE_ROSQUINHA:
-                DrawCircle(cx, cy, 6, (Color){210, 140, 70, 255});
-                DrawCircle(cx, cy, 4, (Color){255, 105, 180, 255});
-                DrawCircle(cx, cy, 2, (Color){245, 240, 235, 255});
+                textura = doceRosquinha;
                 break;
-            case DOCE_CUPCAKE:
-                DrawRectangle(cx - 5, cy, 10, 5, (Color){180, 120, 70, 255});
-                DrawCircle(cx, cy - 1, 5, (Color){140, 210, 240, 255});
-                DrawCircle(cx, cy - 5, 2, RED);
+            case DOCE_JUJUBA:
+                textura = doceJujuba;
                 break;
-            case DOCE_BOLO:
-                DrawRectangle(cx - 7, cy - 4, 14, 9, (Color){240, 215, 180, 255});
-                DrawRectangle(cx - 7, cy - 7, 14, 3, (Color){255, 100, 130, 255});
-                DrawRectangleLines(cx - 7, cy - 7, 14, 12, (Color){160, 80, 90, 255});
+            case DOCE_PIRULITO:
+                textura = docePirulito;
                 break;
             case DOCE_DOURADO:
-                DrawCircle(cx, cy, 7, (Color){255, 215, 0, 255});
-                DrawCircleLines(cx, cy, 7, (Color){255, 255, 180, 255});
-                DrawCircle(cx, cy, 4, (Color){255, 245, 120, 255});
+                textura = doceDourado;
                 break;
             default:
-                break;
+                continue;
         }
+
+        float x = (float)(d.coluna * TAM_CELULA);
+        float y = (float)(d.linha * TAM_CELULA);
+
+        Rectangle origem = { 
+            0.0f, 0.0f, 
+            (float)textura.width, 
+            (float)textura.height 
+        };
+
+        Rectangle destino = { 
+            x, y, 
+            (float)TAM_CELULA, (float)TAM_CELULA 
+        };
+
+        Vector2 pivo = { 0.0f, 0.0f };
+
+        DrawTexturePro(textura, origem, destino, pivo, 0.0f, WHITE);
     }
 }
 
-void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, int metaDoces) {
+void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, int metaDoces, Texture2D coracaoSprite, Texture2D frangoSprite) {
     int px = COLUNAS * TAM_CELULA;
     DrawRectangle(px, 0, PAINEL_LARGURA, ALTURA_JANELA, (Color){45, 30, 40, 255});
     DrawLine(px, 0, px, ALTURA_JANELA, (Color){85, 60, 75, 255});
@@ -152,18 +182,14 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
     DrawText(TextFormat("FASE %d DE %d", numeroFase, NUM_FASES), px + 80, 58, 16, (Color){230, 210, 220, 255});
 
     DrawText("VIDAS:", px + 25, 95, 15, WHITE);
+    Rectangle origemCoracao = { 0.0f, 0.0f, (float)coracaoSprite.width, (float)coracaoSprite.height };
     for (int i = 0; i < VIDAS_INICIAIS; i++) {
-        int hx = px + 100 + i * 26;
-        int hy = 102;
-        if (i < guloso.vidas) {
-            DrawCircle(hx - 4, hy - 2, 5, RED);
-            DrawCircle(hx + 4, hy - 2, 5, RED);
-            DrawTriangle((Vector2){(float)hx - 9, (float)hy}, (Vector2){(float)hx + 9, (float)hy}, (Vector2){(float)hx, (float)hy + 9}, RED);
-        } else {
-            DrawCircle(hx - 4, hy - 2, 5, (Color){90, 70, 80, 255});
-            DrawCircle(hx + 4, hy - 2, 5, (Color){90, 70, 80, 255});
-            DrawTriangle((Vector2){(float)hx - 9, (float)hy}, (Vector2){(float)hx + 9, (float)hy}, (Vector2){(float)hx, (float)hy + 9}, (Color){90, 70, 80, 255});
-        }
+        float hx = (float)(px + 100 + i * 26);
+        float hy = 102.0f;
+        float tamCoracao = 30.0f;
+        Rectangle destinoCoracao = { hx - tamCoracao / 2.0f, hy - tamCoracao / 2.0f, tamCoracao, tamCoracao };
+        Color corCoracao = (i < guloso.vidas) ? WHITE : (Color){80, 65, 75, 140};
+        DrawTexturePro(coracaoSprite, origemCoracao, destinoCoracao, (Vector2){0.0f, 0.0f}, 0.0f, corCoracao);
     }
 
     DrawText("FOME / SACIEDADE:", px + 25, 130, 15, WHITE);
@@ -172,29 +198,13 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
     if (pct < 0.0f) pct = 0.0f;
     if (pct > 1.0f) pct = 1.0f;
 
-    int fx = px + 60;
-    int fy = 160;
-
-    Color corFrango = (pct > 0.6f) ? (Color){205, 115, 45, 255} : ((pct > 0.3f) ? (Color){215, 150, 60, 255} : (Color){180, 70, 40, 255});
-    Color corCinza = (Color){80, 70, 75, 220};
-
-    Color corFinalCarne = (pct <= 0.05f) ? corCinza : corFrango;
-    Color corFinalOsso = (pct <= 0.05f) ? (Color){100, 95, 100, 255} : (Color){245, 240, 230, 255};
-
-    DrawRectangle(fx + 25, fy - 3, 20, 6, corFinalOsso);
-    DrawCircle(fx + 45, fy - 5, 4, corFinalOsso);
-    DrawCircle(fx + 45, fy + 5, 4, corFinalOsso);
-
-    DrawCircle(fx - 10, fy, 16, corFinalCarne);
-    DrawCircle(fx + 10, fy, 13, corFinalCarne);
-    DrawRectangle(fx - 10, fy - 12, 20, 24, corFinalCarne);
-
-    if (pct < 0.95f) {
-        float alturaVazia = 32.0f * (1.0f - pct);
-        DrawRectangle(fx - 28, fy - 16, 48, (int)alturaVazia, (Color){45, 30, 40, 200});
-        DrawCircle(fx - 10, fy, 16, (Color){80, 70, 75, (unsigned char)(180 * (1.0f - pct))});
-        DrawCircle(fx + 10, fy, 13, (Color){80, 70, 75, (unsigned char)(180 * (1.0f - pct))});
-    }
+    float fx = (float)(px + 72);
+    float fy = 162.0f;
+    float tamFrango = 84.0f;
+    Rectangle origemFrango = { 0.0f, 0.0f, (float)frangoSprite.width, (float)frangoSprite.height };
+    Rectangle destinoFrango = { fx - tamFrango / 2.0f, fy - tamFrango / 2.0f, tamFrango, tamFrango };
+    Color corFrango = (pct <= 0.05f) ? (Color){110, 100, 105, 170} : ((pct <= 0.30f) ? (Color){255, 195, 175, 255} : WHITE);
+    DrawTexturePro(frangoSprite, origemFrango, destinoFrango, (Vector2){0.0f, 0.0f}, 0.0f, corFrango);
 
     DrawRectangle(px + 130, 152, 135, 16, (Color){25, 15, 20, 255});
     DrawRectangleLines(px + 130, 152, 135, 16, (Color){140, 110, 125, 255});
@@ -238,12 +248,16 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
 }
 
 void desenharMensagem(const char *titulo, const char *subtitulo, Color cor) {
-    DrawRectangle(150, 180, 500, 180, (Color){25, 20, 30, 235});
-    DrawRectangleLines(150, 180, 500, 180, cor);
+    int larg = 500;
+    int alt = 180;
+    int x = (COLUNAS * TAM_CELULA - larg) / 2;
+    int y = (ALTURA_JANELA - alt) / 2;
+    DrawRectangle(x, y, larg, alt, (Color){25, 20, 30, 235});
+    DrawRectangleLines(x, y, larg, alt, cor);
     int tLargura = MeasureText(titulo, 28);
-    DrawText(titulo, 400 - tLargura / 2, 215, 28, cor);
+    DrawText(titulo, x + (larg - tLargura) / 2, y + 35, 28, cor);
     int sLargura = MeasureText(subtitulo, 16);
-    DrawText(subtitulo, 400 - sLargura / 2, 275, 16, WHITE);
+    DrawText(subtitulo, x + (larg - sLargura) / 2, y + 95, 16, WHITE);
 }
 
 int lerDirecaoTeclado() {
