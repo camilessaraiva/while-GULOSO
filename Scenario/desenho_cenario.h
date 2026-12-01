@@ -5,7 +5,7 @@
 
 using namespace std;
 
-void desenharCenario(const Fase &fase, bool portaAberta, Texture2D boloSprite, Texture2D sorveteInimigoSprite);
+void desenharCenario(const Fase &fase, bool portaAberta, Texture2D boloSprite, Texture2D sorveteInimigoSprite, Texture2D paredesSprite, Texture2D chaoSprite, Texture2D carameloSprite);
 
 void desenharGuloso(const Guloso &guloso, Texture2D textura);
 

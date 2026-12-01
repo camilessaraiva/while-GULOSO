@@ -4,7 +4,21 @@
 
 using namespace std;
 
-void desenharCenario(const Fase &fase, bool portaAberta, Texture2D boloSprite, Texture2D sorveteInimigoSprite) {
+static void desenharSpriteCelula(Texture2D textura, float x, float y) {
+    Rectangle origem = {
+        0.0f, 0.0f,
+        (float)textura.width,
+        (float)textura.height
+    };
+    Rectangle destino = {
+        x, y,
+        (float)TAM_CELULA, (float)TAM_CELULA
+    };
+    Vector2 pivo = { 0.0f, 0.0f };
+    DrawTexturePro(textura, origem, destino, pivo, 0.0f, WHITE);
+}
+
+void desenharCenario(const Fase &fase, bool portaAberta, Texture2D boloSprite, Texture2D sorveteInimigoSprite, Texture2D paredesSprite, Texture2D chaoSprite, Texture2D carameloSprite) {
     ClearBackground((Color){245, 240, 235, 255});
 
     for (int l = 0; l < LINHAS; l++) {
@@ -13,28 +27,14 @@ void desenharCenario(const Fase &fase, bool portaAberta, Texture2D boloSprite, T
             int y = l * TAM_CELULA;
             int cel = fase.mapa[l][c];
 
-            DrawRectangleLines(x, y, TAM_CELULA, TAM_CELULA, (Color){230, 220, 215, 255});
+            desenharSpriteCelula(chaoSprite, (float)x, (float)y);
 
             if (cel == PAREDE_FIXA) {
-                DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){150, 75, 45, 255});
-                DrawRectangleLines(x, y, TAM_CELULA, TAM_CELULA, (Color){110, 50, 30, 255});
-                DrawLine(x, y + TAM_CELULA / 2, x + TAM_CELULA, y + TAM_CELULA / 2, (Color){110, 50, 30, 255});
-                DrawLine(x + TAM_CELULA / 2, y, x + TAM_CELULA / 2, y + TAM_CELULA / 2, (Color){110, 50, 30, 255});
+                desenharSpriteCelula(paredesSprite, (float)x, (float)y);
             } else if (cel == CAMPO_ELETRICO) {
-                DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){210, 130, 40, 220});
-                DrawCircle(x + TAM_CELULA / 2, y + TAM_CELULA / 2, (float)TAM_CELULA * 0.15f, (Color){170, 95, 25, 255});
+                desenharSpriteCelula(carameloSprite, (float)x, (float)y);
             } else if (cel == ESTACAO_ENERGIA) {
-                Rectangle origem = { 
-                    0.0f, 0.0f, 
-                    (float)boloSprite.width, 
-                    (float)boloSprite.height 
-                };
-                Rectangle destino = { 
-                    (float)x, (float)y, 
-                    (float)TAM_CELULA, (float)TAM_CELULA 
-                };
-                Vector2 pivo = { 0.0f, 0.0f };
-                DrawTexturePro(boloSprite, origem, destino, pivo, 0.0f, WHITE);
+                desenharSpriteCelula(boloSprite, (float)x, (float)y);
             } else if (cel == SAIDA) {
                 Color corSaida = (Color){60, 180, 75, 255};
                 DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, corSaida);
@@ -56,17 +56,7 @@ void desenharCenario(const Fase &fase, bool portaAberta, Texture2D boloSprite, T
                     DrawLine(x + 2, y + 2, x + TAM_CELULA - 2, y + TAM_CELULA - 2, WHITE);
                 }
             } else if (cel == OBS_ESPECIAL) {
-                Rectangle origem = { 
-                    0.0f, 0.0f, 
-                    (float)sorveteInimigoSprite.width, 
-                    (float)sorveteInimigoSprite.height 
-                };
-                Rectangle destino = { 
-                    (float)x, (float)y, 
-                    (float)TAM_CELULA, (float)TAM_CELULA 
-                };
-                Vector2 pivo = { 0.0f, 0.0f };
-                DrawTexturePro(sorveteInimigoSprite, origem, destino, pivo, 0.0f, WHITE);
+                desenharSpriteCelula(sorveteInimigoSprite, (float)x, (float)y);
             } else if (cel == PERIGO) {
                 DrawRectangle(x, y, TAM_CELULA, TAM_CELULA, (Color){240, 100, 100, 180});
             }

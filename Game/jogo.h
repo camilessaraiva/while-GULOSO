@@ -38,6 +38,9 @@ struct Jogo {
     Texture2D sorveteInimigoSprite;
     Texture2D rocamboleInimigoSprite;
     Texture2D geloSprite;
+    Texture2D paredesSprite;
+    Texture2D chaoSprite;
+    Texture2D carameloSprite;
     vector<Inimigo> inimigos;
     vector<Projetil> projeteis;
     vector<DoceItem> doces;

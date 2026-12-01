@@ -124,6 +124,15 @@ void inicializarJogo(Jogo &jogo) {
     jogo.geloSprite = LoadTexture("Assets/images/gelo.png");
     GenTextureMipmaps(&jogo.geloSprite);
     SetTextureFilter(jogo.geloSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.paredesSprite = LoadTexture("Assets/images/arbusto.png");
+    GenTextureMipmaps(&jogo.paredesSprite);
+    SetTextureFilter(jogo.paredesSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.chaoSprite = LoadTexture("Assets/images/chao.png");
+    GenTextureMipmaps(&jogo.chaoSprite);
+    SetTextureFilter(jogo.chaoSprite, TEXTURE_FILTER_TRILINEAR);
+    jogo.carameloSprite = LoadTexture("Assets/images/caramelo.png");
+    GenTextureMipmaps(&jogo.carameloSprite);
+    SetTextureFilter(jogo.carameloSprite, TEXTURE_FILTER_TRILINEAR);
 
 
     if (FileExists("Assets/sounds/click.wav")) {
@@ -177,6 +186,9 @@ void finalizarJogo(Jogo &jogo) {
     UnloadTexture(jogo.sorveteInimigoSprite);
     UnloadTexture(jogo.rocamboleInimigoSprite);
     UnloadTexture(jogo.geloSprite);
+    UnloadTexture(jogo.paredesSprite);
+    UnloadTexture(jogo.chaoSprite);
+    UnloadTexture(jogo.carameloSprite);
 }
 
 void iniciarFase(Jogo &jogo, int faseNum) {
@@ -872,7 +884,7 @@ void desenharJogo(const Jogo &jogo) {
         return;
     }
 
-    desenharCenario(jogo.faseAtual, jogo.portaAberta, jogo.boloSprite, jogo.sorveteInimigoSprite);
+    desenharCenario(jogo.faseAtual, jogo.portaAberta, jogo.boloSprite, jogo.sorveteInimigoSprite, jogo.paredesSprite, jogo.chaoSprite, jogo.carameloSprite);
     desenharDoces(jogo.doces, jogo.balaSprite, jogo.chocolateSprite, jogo.donutSprite, jogo.jujubaSprite, jogo.pirulitoSprite, jogo.DoceDouradoSprite);
     desenharInimigos(jogo.inimigos, jogo.cupcakeInimigoSprite, jogo.rocamboleInimigoSprite);
     desenharProjeteis(jogo.projeteis, jogo.geloSprite);
