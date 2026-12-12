@@ -30,7 +30,7 @@ static void tentarSpawnDoce(Jogo &jogo) {
             }
             if (!celOcupada) {
                 TipoDoce tipo = DOCE_BALA;
-                if (!jogo.guloso.temDoceDourado && (jogo.guloso.docesColetados >= jogo.faseAtual.metaDoces || jogo.tempoFase < 240.0f)) {
+                if (!jogo.guloso.temDoceDourado && (jogo.guloso.docesColetados >= jogo.faseAtual.metaDoces)) {
                     bool jaTemDouradoNoMapa = false;
                     for (const auto &d : jogo.doces) {
                         if (d.ativo && d.tipo == DOCE_DOURADO) {
@@ -89,6 +89,7 @@ void inicializarJogo(Jogo &jogo) {
     jogo.arrastandoMusica = false;
     jogo.arrastandoEfeitos = false;
     jogo.fonteCarregada = false;
+    jogo.fontePainelCarregada = false;
     jogo.gulosoSprite = LoadTexture("Assets/images/guloso.png");
     GenTextureMipmaps(&jogo.gulosoSprite);
     SetTextureFilter(jogo.gulosoSprite, TEXTURE_FILTER_TRILINEAR); //tira o efeito pixelizado da imagem
@@ -189,6 +190,15 @@ void inicializarJogo(Jogo &jogo) {
         jogo.fonteCarregada = false;
     }
 
+    if (FileExists("Assets/fonts/FatPix-SVG.ttf")) {
+        jogo.fontePainel = LoadFontEx("Assets/fonts/FatPix-SVG.ttf", 64, 0, 0);
+        SetTextureFilter(jogo.fontePainel.texture, TEXTURE_FILTER_BILINEAR);
+        jogo.fontePainelCarregada = true;
+    } else {
+        jogo.fontePainel = GetFontDefault();
+        jogo.fontePainelCarregada = false;
+    }
+
     srand((unsigned int)time(NULL));
 }
 
@@ -211,6 +221,11 @@ void finalizarJogo(Jogo &jogo) {
     if (jogo.fonteCarregada) {
     UnloadFont(jogo.fonteJogo);
     jogo.fonteCarregada = false;
+    }
+
+    if (jogo.fontePainelCarregada) {
+        UnloadFont(jogo.fontePainel);
+        jogo.fontePainelCarregada = false;
     }
 
     UnloadTexture(jogo.gulosoSprite);
@@ -948,7 +963,7 @@ void desenharJogo(const Jogo &jogo) {
     desenharInimigos(jogo.inimigos, jogo.cupcakeInimigoSprite, jogo.rocamboleInimigoSprite);
     desenharProjeteis(jogo.projeteis, jogo.geloSprite);
     desenharGuloso(jogo.guloso, jogo.gulosoSprite);
-    desenharPainel(jogo.guloso, jogo.numeroFase, jogo.tempoFase, jogo.faseAtual.metaDoces, jogo.coracaoSprite, jogo.frangoSprite, jogo.fonteJogo);
+    desenharPainel(jogo.guloso, jogo.numeroFase, jogo.tempoFase, jogo.faseAtual.metaDoces, jogo.coracaoSprite, jogo.frangoSprite, jogo.fontePainel);
 
     if (jogo.estado == ESTADO_PAUSA) {
         DrawRectangle(0, 0, LARGURA_JANELA, ALTURA_JANELA, (Color){15, 10, 20, 180});
