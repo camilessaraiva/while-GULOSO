@@ -267,3 +267,16 @@ int lerDirecaoTeclado() {
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) return DIREITA;
     return -1;
 }
+
+// Função para desenhar texto com uma fonte específica
+const float ESPACAMENTO_FONTE = 1.5f;
+
+void desenharTexto(Font fonte, const char *texto, int x, int y, int tamanho, Color cor) {
+    DrawTextEx(fonte, texto, (Vector2){(float)x, (float)y}, (float)tamanho, ESPACAMENTO_FONTE, cor);
+
+}
+int medirTexto(Font fonte, const char *texto, int tamanho) {
+
+    Vector2 medida = MeasureTextEx(fonte, texto, (float)tamanho, ESPACAMENTO_FONTE);
+    return (int)medida.x;
+}

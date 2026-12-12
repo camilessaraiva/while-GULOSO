@@ -19,4 +19,8 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
 
 void desenharMensagem(const char *titulo, const char *subtitulo, Color cor);
 
+void desenharTexto(Font fonte, const char *texto, int x, int y, int tamanho, Color cor);
+
+int medirTexto(Font fonte, const char *texto, int tamanho);
+
 int lerDirecaoTeclado();
