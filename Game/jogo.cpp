@@ -88,6 +88,7 @@ void inicializarJogo(Jogo &jogo) {
     jogo.tempoRepeticaoBackspace = 0.0f;
     jogo.arrastandoMusica = false;
     jogo.arrastandoEfeitos = false;
+    jogo.fonteCarregada = false;
     jogo.gulosoSprite = LoadTexture("Assets/images/guloso.png");
     GenTextureMipmaps(&jogo.gulosoSprite);
     SetTextureFilter(jogo.gulosoSprite, TEXTURE_FILTER_TRILINEAR); //tira o efeito pixelizado da imagem
@@ -179,6 +180,15 @@ void inicializarJogo(Jogo &jogo) {
         jogo.musicaCarregada = true;
     }
 
+    if (FileExists("Assets/fonts/Bubblestar-Mono.ttf")) {
+        jogo.fonteJogo = LoadFontEx("Assets/fonts/Bubblestar-Mono.ttf", 64, 0, 0);
+        SetTextureFilter(jogo.fonteJogo.texture, TEXTURE_FILTER_BILINEAR);
+        jogo.fonteCarregada = true;
+    }else {
+        jogo.fonteJogo = GetFontDefault();
+        jogo.fonteCarregada = false;
+    }
+
     srand((unsigned int)time(NULL));
 }
 
@@ -198,6 +208,11 @@ void finalizarJogo(Jogo &jogo) {
         UnloadMusicStream(jogo.musicaMenu);
         jogo.musicaCarregada = false;
     }
+    if (jogo.fonteCarregada) {
+    UnloadFont(jogo.fonteJogo);
+    jogo.fonteCarregada = false;
+    }
+
     UnloadTexture(jogo.gulosoSprite);
     UnloadTexture(jogo.DoceDouradoSprite);
     UnloadTexture(jogo.pirulitoSprite);
@@ -672,10 +687,10 @@ void atualizarJogo(Jogo &jogo, float dt) {
 void desenharJogo(const Jogo &jogo) {
     if (jogo.estado == ESTADO_MENU) {
         ClearBackground((Color){30, 20, 35, 255});
-        int titW = MeasureText("WHILE (GULOSO)", 50);
-        DrawText("WHILE (GULOSO)", (LARGURA_JANELA - titW) / 2, 75, 50, (Color){255, 182, 193, 255});
-        int subW = MeasureText("Evite o fim do mundo e coma todos os doces malvados!", 21);
-        DrawText("Evite o fim do mundo e coma todos os doces malvados!", (LARGURA_JANELA - subW) / 2, 140, 21, (Color){255, 205, 220, 255});
+        int titW = medirTexto(jogo.fonteJogo, "WHILE (GULOSO)", 50);
+        desenharTexto(jogo.fonteJogo,"WHILE (GULOSO)", (LARGURA_JANELA - titW) / 2, 75, 50, (Color){255, 182, 193, 255});
+        int subW = medirTexto(jogo.fonteJogo, "Evite o fim do mundo e coma todos os doces malvados!", 21);
+        desenharTexto(jogo.fonteJogo, "Evite o fim do mundo e coma todos os doces malvados!", (LARGURA_JANELA - subW) / 2, 140, 21, (Color){255, 205, 220, 255});
 
         int cx = (LARGURA_JANELA - 400) / 2;
         int bx = (LARGURA_JANELA - 200) / 2;
@@ -683,42 +698,42 @@ void desenharJogo(const Jogo &jogo) {
         DrawRectangle(cx, 210, 400, 45, (Color){50, 35, 55, 255});
         Color corBordaCaixa = jogo.digitandoNome ? (Color){255, 182, 193, 255} : (Color){200, 150, 180, 255};
         DrawRectangleLines(cx, 210, 400, 45, corBordaCaixa);
-        DrawText("Nome do Jogador: (clique para digitar)", cx, 185, 16, (Color){245, 220, 235, 255});
+        desenharTexto(jogo.fonteJogo, "Nome do Jogador: (clique para digitar)", cx, 185, 16, (Color){245, 220, 235, 255});
 
         string textoExibido = jogo.nomeJogador;
         if (jogo.digitandoNome && ((int)(GetTime() * 2) % 2 == 0)) {
             textoExibido += "|";
         }
-        DrawText(textoExibido.c_str(), cx + 15, 222, 22, (Color){255, 240, 180, 255});
+        desenharTexto(jogo.fonteJogo, textoExibido.c_str(), cx + 15, 222, 22, (Color){255, 240, 180, 255});
 
         DrawRectangle(bx, 285, 200, 38, (Color){115, 185, 135, 255});
         DrawRectangleLines(bx, 285, 200, 38, (Color){220, 245, 230, 255});
-        int tIni = MeasureText("INICIAR", 19);
-        DrawText("INICIAR", bx + (200 - tIni) / 2, 294, 19, WHITE);
+        int tIni = medirTexto(jogo.fonteJogo,"INICIAR", 19);
+        desenharTexto(jogo.fonteJogo, "INICIAR", bx + (200 - tIni) / 2, 294, 19, WHITE);
 
         DrawRectangle(bx, 335, 200, 38, (Color){160, 140, 200, 255});
         DrawRectangleLines(bx, 335, 200, 38, (Color){235, 225, 255, 255});
-        int tCfg = MeasureText("CONFIGURACOES", 17);
-        DrawText("CONFIGURACOES", bx + (200 - tCfg) / 2, 344, 17, WHITE);
+        int tCfg = medirTexto(jogo.fonteJogo, "CONFIGURACOES", 17);
+        desenharTexto(jogo.fonteJogo, "CONFIGURACOES", bx + (200 - tCfg) / 2, 344, 17, WHITE);
 
         DrawRectangle(bx, 385, 200, 38, (Color){110, 150, 200, 255});
         DrawRectangleLines(bx, 385, 200, 38, (Color){220, 235, 250, 255});
-        int tReg = MeasureText("REGRAS", 19);
-        DrawText("REGRAS", bx + (200 - tReg) / 2, 394, 19, WHITE);
+        int tReg = medirTexto(jogo.fonteJogo, "REGRAS", 19);
+        desenharTexto(jogo.fonteJogo, "REGRAS", bx + (200 - tReg) / 2, 394, 19, WHITE);
 
         DrawRectangle(bx, 435, 200, 38, (Color){215, 160, 100, 255});
         DrawRectangleLines(bx, 435, 200, 38, (Color){255, 240, 220, 255});
-        int tRnk = MeasureText("RANKING", 19);
-        DrawText("RANKING", bx + (200 - tRnk) / 2, 444, 19, WHITE);
+        int tRnk = medirTexto(jogo.fonteJogo, "RANKING", 19);
+        desenharTexto(jogo.fonteJogo, "RANKING", bx + (200 - tRnk) / 2, 444, 19, WHITE);
 
         DrawRectangle(bx, 485, 200, 38, (Color){215, 110, 110, 255});
         DrawRectangleLines(bx, 485, 200, 38, (Color){255, 225, 225, 255});
-        int tSai = MeasureText("SAIR", 19);
-        DrawText("SAIR", bx + (200 - tSai) / 2, 494, 19, WHITE);
+        int tSai = medirTexto(jogo.fonteJogo, "SAIR", 19);
+        desenharTexto(jogo.fonteJogo, "SAIR", bx + (200 - tSai) / 2, 494, 19, WHITE);
 
         if (!jogo.mensagemErro.empty()) {
-            int errW = MeasureText(jogo.mensagemErro.c_str(), 16);
-            DrawText(jogo.mensagemErro.c_str(), (LARGURA_JANELA - errW) / 2, 540, 16, RED);
+            int errW = medirTexto(jogo.fonteJogo, jogo.mensagemErro.c_str(), 16);
+            desenharTexto(jogo.fonteJogo, jogo.mensagemErro.c_str(), (LARGURA_JANELA - errW) / 2, 540, 16, RED);
         }
         return;
     }
