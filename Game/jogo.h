@@ -66,6 +66,8 @@ struct Jogo {
     bool somCarregado;
     Music musicaMenu;
     bool musicaCarregada;
+    Font fonteJogo;
+    bool fonteCarregada;
     float volumeMusica;
     float volumeEfeitos;
     float tempoPressionadoBackspace;
