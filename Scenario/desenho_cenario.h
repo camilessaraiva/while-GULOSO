@@ -15,8 +15,12 @@ void desenharProjeteis(const vector<Projetil> &projeteis, Texture2D geloSprite);
 
 void desenharDoces(const vector<DoceItem> &doces, Texture2D doceBala, Texture2D doceChocolate, Texture2D doceRosquinha, Texture2D doceJujuba, Texture2D docePirulito, Texture2D doceDourado);
 
-void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, int metaDoces, Texture2D coracaoSprite, Texture2D frangoSprite);
+void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, int metaDoces, Texture2D coracaoSprite, Texture2D frangoSprite, Font fonte);
 
-void desenharMensagem(const char *titulo, const char *subtitulo, Color cor);
+void desenharMensagem(const char *titulo, const char *subtitulo, Color cor, Font fonte);
+
+void desenharTexto(Font fonte, const char *texto, int x, int y, int tamanho, Color cor);
+
+int medirTexto(Font fonte, const char *texto, int tamanho);
 
 int lerDirecaoTeclado();
