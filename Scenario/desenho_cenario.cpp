@@ -173,15 +173,15 @@ void desenharDoces(const vector<DoceItem> &doces, Texture2D doceBala, Texture2D 
     }
 }
 
-void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, int metaDoces, Texture2D coracaoSprite, Texture2D frangoSprite) {
+void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, int metaDoces, Texture2D coracaoSprite, Texture2D frangoSprite, Font fonte) {
     int px = COLUNAS * TAM_CELULA;
     DrawRectangle(px, 0, PAINEL_LARGURA, ALTURA_JANELA, (Color){45, 30, 40, 255});
     DrawLine(px, 0, px, ALTURA_JANELA, (Color){85, 60, 75, 255});
 
-    DrawText("WHILE (GULOSO)", px + 40, 25, 24, (Color){255, 182, 193, 255});
-    DrawText(TextFormat("FASE %d DE %d", numeroFase, NUM_FASES), px + 80, 58, 16, (Color){230, 210, 220, 255});
+    desenharTexto(fonte, "WHILE (GULOSO)", px + 40, 25, 24, (Color){255, 182, 193, 255});
+    desenharTexto(fonte, TextFormat("FASE %d DE %d", numeroFase, NUM_FASES), px + 80, 58, 16, (Color){230, 210, 220, 255});
 
-    DrawText("VIDAS:", px + 25, 95, 15, WHITE);
+    desenharTexto(fonte, "VIDAS:", px + 25, 95, 15, WHITE);
     Rectangle origemCoracao = { 0.0f, 0.0f, (float)coracaoSprite.width, (float)coracaoSprite.height };
     for (int i = 0; i < VIDAS_INICIAIS; i++) {
         float hx = (float)(px + 100 + i * 26);
@@ -192,7 +192,7 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
         DrawTexturePro(coracaoSprite, origemCoracao, destinoCoracao, (Vector2){0.0f, 0.0f}, 0.0f, corCoracao);
     }
 
-    DrawText("FOME / SACIEDADE:", px + 25, 130, 15, WHITE);
+    desenharTexto(fonte, "FOME / SACIEDADE:", px + 25, 130, 15, WHITE);
 
     float pct = guloso.energia / (float)ENERGIA_MAXIMA;
     if (pct < 0.0f) pct = 0.0f;
@@ -210,54 +210,54 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
     DrawRectangleLines(px + 130, 152, 135, 16, (Color){140, 110, 125, 255});
     Color corBarraAux = (pct > 0.5f) ? (Color){210, 130, 50, 255} : ((pct > 0.25f) ? (Color){230, 170, 40, 255} : RED);
     DrawRectangle(px + 132, 154, (int)(131 * pct), 12, corBarraAux);
-    DrawText(TextFormat("%d%%", (int)(pct * 100)), px + 175, 153, 13, WHITE);
+    desenharTexto(fonte, TextFormat("%d%%", (int)(pct * 100)), px + 175, 153, 13, WHITE);
 
     int min = (int)tempoRestante / 60;
     int seg = (int)tempoRestante % 60;
-    DrawText("TEMPO RESTANTE:", px + 25, 190, 15, WHITE);
+    desenharTexto(fonte, "TEMPO RESTANTE:", px + 25, 190, 15, WHITE);
     Color corTempo = (tempoRestante < 60.0f) ? RED : (Color){180, 240, 255, 255};
-    DrawText(TextFormat("%02d:%02d", min, seg), px + 180, 190, 18, corTempo);
+    desenharTexto(fonte, TextFormat("%02d:%02d", min, seg), px + 180, 190, 18, corTempo);
 
     DrawLine(px + 25, 225, px + 265, 225, (Color){90, 70, 85, 255});
 
-    DrawText("INVENTARIO & DOCES", px + 45, 240, 17, (Color){255, 200, 100, 255});
-    DrawText(TextFormat("Doces: %d / %d", guloso.docesColetados, metaDoces), px + 25, 275, 16, WHITE);
-    DrawText(TextFormat("Pontuacao: %d pts", guloso.pontos), px + 25, 305, 16, (Color){255, 230, 120, 255});
+    desenharTexto(fonte, "INVENTARIO & DOCES", px + 45, 240, 17, (Color){255, 200, 100, 255});
+    desenharTexto(fonte, TextFormat("Doces: %d / %d", guloso.docesColetados, metaDoces), px + 25, 275, 16, WHITE);
+    desenharTexto(fonte, TextFormat("Pontuacao: %d pts", guloso.pontos), px + 25, 305, 16, (Color){255, 230, 120, 255});
 
-    DrawText("Doce Dourado:", px + 25, 345, 15, WHITE);
+    desenharTexto(fonte, "Doce Dourado:", px + 25, 345, 15, WHITE);
     int dx = px + 180;
     int dy = 352;
     if (guloso.temDoceDourado) {
         DrawCircle(dx, dy, 12, (Color){255, 215, 0, 255});
         DrawCircleLines(dx, dy, 12, WHITE);
         DrawCircle(dx, dy, 6, (Color){255, 245, 140, 255});
-        DrawText("OBTIDO!", px + 205, 345, 14, (Color){100, 255, 120, 255});
+        desenharTexto(fonte, "OBTIDO!", px + 205, 345, 14, (Color){100, 255, 120, 255});
     } else {
         DrawCircle(dx, dy, 12, (Color){90, 80, 85, 140});
         DrawCircleLines(dx, dy, 12, (Color){120, 110, 115, 140});
         DrawCircle(dx, dy, 6, (Color){100, 95, 100, 140});
-        DrawText("PENDENTE", px + 200, 345, 13, (Color){160, 145, 150, 180});
+        desenharTexto(fonte, "PENDENTE", px + 200, 345, 13, (Color){160, 145, 150, 180});
     }
 
     DrawLine(px + 25, 395, px + 265, 395, (Color){90, 70, 85, 255});
 
-    DrawText("CONTROLES:", px + 25, 415, 15, (Color){200, 190, 200, 255});
-    DrawText("• Mover: Setas ou W A S D", px + 25, 440, 13, (Color){180, 175, 180, 255});
-    DrawText("• R: Ver regras da fase", px + 25, 465, 13, (Color){180, 175, 180, 255});
-    DrawText("• ESC: Menu principal", px + 25, 490, 13, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "CONTROLES:", px + 25, 415, 15, (Color){200, 190, 200, 255});
+    desenharTexto(fonte, "• Mover: Setas ou W A S D", px + 25, 440, 13, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "• R: Ver regras da fase", px + 25, 465, 13, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "• ESC: Menu principal", px + 25, 490, 13, (Color){180, 175, 180, 255});
 }
 
-void desenharMensagem(const char *titulo, const char *subtitulo, Color cor) {
+void desenharMensagem(const char *titulo, const char *subtitulo, Color cor, Font fonte) {
     int larg = 500;
     int alt = 180;
     int x = (COLUNAS * TAM_CELULA - larg) / 2;
     int y = (ALTURA_JANELA - alt) / 2;
     DrawRectangle(x, y, larg, alt, (Color){25, 20, 30, 235});
     DrawRectangleLines(x, y, larg, alt, cor);
-    int tLargura = MeasureText(titulo, 28);
-    DrawText(titulo, x + (larg - tLargura) / 2, y + 35, 28, cor);
-    int sLargura = MeasureText(subtitulo, 16);
-    DrawText(subtitulo, x + (larg - sLargura) / 2, y + 95, 16, WHITE);
+    int tLargura = medirTexto(fonte, titulo, 28);
+    desenharTexto(fonte, titulo, x + (larg - tLargura) / 2, y + 35, 28, cor);
+    int sLargura = medirTexto(fonte, subtitulo, 16);
+    desenharTexto(fonte, subtitulo, x + (larg - sLargura) / 2, y + 95, 16, WHITE);
 }
 
 int lerDirecaoTeclado() {

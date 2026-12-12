@@ -948,7 +948,7 @@ void desenharJogo(const Jogo &jogo) {
     desenharInimigos(jogo.inimigos, jogo.cupcakeInimigoSprite, jogo.rocamboleInimigoSprite);
     desenharProjeteis(jogo.projeteis, jogo.geloSprite);
     desenharGuloso(jogo.guloso, jogo.gulosoSprite);
-    desenharPainel(jogo.guloso, jogo.numeroFase, jogo.tempoFase, jogo.faseAtual.metaDoces, jogo.coracaoSprite, jogo.frangoSprite);
+    desenharPainel(jogo.guloso, jogo.numeroFase, jogo.tempoFase, jogo.faseAtual.metaDoces, jogo.coracaoSprite, jogo.frangoSprite, jogo.fonteJogo);
 
     if (jogo.estado == ESTADO_PAUSA) {
         DrawRectangle(0, 0, LARGURA_JANELA, ALTURA_JANELA, (Color){15, 10, 20, 180});
@@ -984,7 +984,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_VITORIA) {
-        desenharMensagem("PARABENS", "Voce comeu todos os doces e evitou o caos!", (Color){60, 240, 90, 255});
+        desenharMensagem("PARABENS", "Voce comeu todos os doces e evitou o caos!", (Color){60, 240, 90, 255}, jogo.fonteJogo);
         int boardW = COLUNAS * TAM_CELULA;
         int b1X = (boardW - 310) / 2;
         int b2X = b1X + 170;
@@ -1000,7 +1000,7 @@ void desenharJogo(const Jogo &jogo) {
         int tRnk = medirTexto(jogo.fonteJogo, "RANKING", 17);
         desenharTexto(jogo.fonteJogo, "RANKING", b2X + (140 - tRnk) / 2, by + 13, 17, WHITE);
     } else if (jogo.estado == ESTADO_GAME_OVER) {
-        desenharMensagem("GAME OVER!", "Suas vidas acabaram!", (Color){255, 60, 60, 255});
+        desenharMensagem("GAME OVER!", "Suas vidas acabaram!", (Color){255, 60, 60, 255}, jogo.fonteJogo);
         int boardW = COLUNAS * TAM_CELULA;
         int b1X = (boardW - 310) / 2;
         int b2X = b1X + 170;
