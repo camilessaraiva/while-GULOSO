@@ -186,7 +186,7 @@ void inicializarJogo(Jogo &jogo) {
         "abcdefghijklmnopqrstuvwxyz{|}~"
         "ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ"
         "áàâãäéèêëíìîïóòôõöúùûüç"
-        "•";
+        "★";
         
     int qtdCodepoints = 0;
     int *codepoints = LoadCodepoints(caracteres, &qtdCodepoints);
@@ -936,12 +936,12 @@ void desenharJogo(const Jogo &jogo) {
         DrawRectangleLines(cx, cy, 900, 420, (Color){160, 120, 150, 255});
 
         desenharTexto(jogo.fonteJogo, "POS", cx + 30, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "NOME", cx + 100, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "PARTIDAS", cx + 320, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "VITÓRIAS", cx + 440, cy + 20, 16, (Color){140, 235, 160, 255});
-        desenharTexto(jogo.fonteJogo, "DERROTAS", cx + 560, cy + 20, 16, (Color){255, 130, 130, 255});
-        desenharTexto(jogo.fonteJogo, "MAIOR PTS", cx + 680, cy + 20, 16, (Color){255, 240, 180, 255});
-        desenharTexto(jogo.fonteJogo, "FASES", cx + 800, cy + 20, 16, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "NOME", cx + 110, cy + 20, 16, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "PARTIDAS", cx + 350, cy + 20, 16, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "VITÓRIAS", cx + 490, cy + 20, 16, (Color){140, 235, 160, 255});
+        desenharTexto(jogo.fonteJogo, "DERROTAS", cx + 630, cy + 20, 16, (Color){255, 130, 130, 255});
+        desenharTexto(jogo.fonteJogo, "MAIOR PTS", cx + 780, cy + 20, 16, (Color){255, 240, 180, 255});
+       
 
         DrawLine(cx + 20, cy + 45, cx + 870, cy + 45, (Color){120, 90, 110, 255});
 
@@ -949,12 +949,12 @@ void desenharJogo(const Jogo &jogo) {
         for (int i = 0; i < maxItens; i++) {
             int y = cy + 60 + i * 32;
             desenharTexto(jogo.fonteJogo, TextFormat("%d.", i + 1), cx + 30, y, 16, WHITE);
-            desenharTexto(jogo.fonteJogo, ranking[i].nome, cx + 100, y, 16, WHITE);
+            desenharTexto(jogo.fonteJogo, ranking[i].nome, cx + 110, y, 16, WHITE);
             desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].partidasJogadas), cx + 350, y, 16, WHITE);
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].vitorias), cx + 470, y, 16, (Color){140, 235, 160, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].derrotas), cx + 590, y, 16, (Color){255, 130, 130, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].maiorPontuacao), cx + 700, y, 16, (Color){255, 240, 180, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].fasesConcluidas), cx + 820, y, 16, WHITE);
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].vitorias), cx + 490, y, 16, (Color){140, 235, 160, 255});
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].derrotas), cx + 630, y, 16, (Color){255, 130, 130, 255});
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].maiorPontuacao), cx + 780, y, 16, (Color){255, 240, 180, 255});
+            
         }
 
         DrawRectangle(bx, by, 200, 40, (Color){110, 150, 200, 255});
