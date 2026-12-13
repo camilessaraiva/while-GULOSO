@@ -220,9 +220,9 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
 
     DrawLine(px + 25, 225, px + 265, 225, (Color){90, 70, 85, 255});
 
-    desenharTexto(fonte, "INVENTARIO & DOCES", px + 45, 240, 17, (Color){255, 200, 100, 255});
+    desenharTexto(fonte, "INVENTÁRIO E DOCES", px + 45, 240, 17, (Color){255, 200, 100, 255});
     desenharTexto(fonte, TextFormat("Doces: %d / %d", guloso.docesColetados, metaDoces), px + 25, 275, 16, WHITE);
-    desenharTexto(fonte, TextFormat("Pontuacao: %d pts", guloso.pontos), px + 25, 305, 16, (Color){255, 230, 120, 255});
+    desenharTexto(fonte, TextFormat("Pontuação: %d pts", guloso.pontos), px + 25, 305, 16, (Color){255, 230, 120, 255});
 
     desenharTexto(fonte, "Doce Dourado:", px + 25, 345, 15, WHITE);
     int dx = px + 180;
@@ -242,9 +242,9 @@ void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, i
     DrawLine(px + 25, 395, px + 265, 395, (Color){90, 70, 85, 255});
 
     desenharTexto(fonte, "CONTROLES:", px + 25, 415, 15, (Color){200, 190, 200, 255});
-    desenharTexto(fonte, "• Mover: Setas ou W A S D", px + 25, 440, 13, (Color){180, 175, 180, 255});
-    desenharTexto(fonte, "• R: Ver regras da fase", px + 25, 465, 13, (Color){180, 175, 180, 255});
-    desenharTexto(fonte, "• ESC: Menu principal", px + 25, 490, 13, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "★ Mover: Setas ou W A S D", px + 25, 440, 13, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "★ R: Ver regras da fase", px + 25, 465, 13, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "★ ESC: Menu principal", px + 25, 490, 13, (Color){180, 175, 180, 255});
 }
 
 void desenharMensagem(const char *titulo, const char *subtitulo, Color cor, Font fonte) {
