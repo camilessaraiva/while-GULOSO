@@ -703,28 +703,54 @@ void atualizarJogo(Jogo &jogo, float dt) {
     if (jogo.estado == ESTADO_PAUSA) {
         if (IsKeyPressed(KEY_ESCAPE)) {
             tocarClick(jogo);
+            jogo.arrastandoMusicaFase = false;
             jogo.estado = ESTADO_JOGANDO;
             return;
         }
 
+        int cx = (LARGURA_JANELA - 380) / 2;
+        int cy = (ALTURA_JANELA - 430) / 2;
+        int sx = cx + 45;
         int bx = (LARGURA_JANELA - 220) / 2;
-        int cy = (ALTURA_JANELA - 350) / 2;
 
         Vector2 mouse = GetMousePosition();
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 90, 220, 45})) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)sx - 10, (float)cy + 95, 250, 40})) {
+                jogo.arrastandoMusicaFase = true;
+                float v = (mouse.x - sx) / 230.0f;
+                if (v < 0.0f) v = 0.0f;
+                if (v > 1.0f) v = 1.0f;
+                jogo.volumeMusicaFase = v;
+                if (jogo.musicaFaseCarregada) SetMusicVolume(jogo.musicaFase, jogo.volumeMusicaFase);
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 155, 220, 45})) {
                 tocarClick(jogo);
+                jogo.arrastandoMusicaFase = false;
                 jogo.estado = ESTADO_JOGANDO;
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 150, 220, 45})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 215, 220, 45})) {
                 tocarClick(jogo);
+                jogo.arrastandoMusicaFase = false;
                 iniciarFase(jogo, jogo.numeroFase);
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 210, 220, 45})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 275, 220, 45})) {
                 tocarClick(jogo);
+                jogo.arrastandoMusicaFase = false;
                 jogo.estado = ESTADO_MENU;
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 270, 220, 45})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 335, 220, 45})) {
                 tocarClick(jogo);
+                jogo.arrastandoMusicaFase = false;
                 jogo.deveFechar = true;
             }
+        }
+
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && jogo.arrastandoMusicaFase) {
+            float v = (mouse.x - sx) / 230.0f;
+            if (v < 0.0f) v = 0.0f;
+            if (v > 1.0f) v = 1.0f;
+            jogo.volumeMusicaFase = v;
+            if (jogo.musicaFaseCarregada) SetMusicVolume(jogo.musicaFase, jogo.volumeMusicaFase);
+        }
+
+        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+            jogo.arrastandoMusicaFase = false;
         }
         return;
     }
@@ -1161,34 +1187,42 @@ void desenharJogo(const Jogo &jogo) {
     if (jogo.estado == ESTADO_PAUSA) {
         DrawRectangle(0, 0, LARGURA_JANELA, ALTURA_JANELA, (Color){15, 10, 20, 180});
 
-        int cx = (LARGURA_JANELA - 340) / 2;
-        int cy = (ALTURA_JANELA - 350) / 2;
+        int cx = (LARGURA_JANELA - 380) / 2;
+        int cy = (ALTURA_JANELA - 430) / 2;
+        int sx = cx + 45;
         int bx = (LARGURA_JANELA - 220) / 2;
 
-        DrawRectangle(cx, cy, 340, 350, (Color){45, 30, 45, 245});
-        DrawRectangleLines(cx, cy, 340, 350, (Color){255, 182, 193, 255});
+        DrawRectangle(cx, cy, 380, 430, (Color){45, 30, 45, 245});
+        DrawRectangleLines(cx, cy, 380, 430, (Color){255, 182, 193, 255});
         int tw = medirTexto(jogo.fonteJogo, "JOGO PAUSADO", 26);
-        desenharTexto(jogo.fonteJogo, "JOGO PAUSADO", (LARGURA_JANELA - tw) / 2, cy + 30, 26, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "JOGO PAUSADO", (LARGURA_JANELA - tw) / 2, cy + 25, 26, (Color){255, 182, 193, 255});
 
-        DrawRectangle(bx, cy + 90, 220, 45, (Color){115, 185, 135, 255});
-        DrawRectangleLines(bx, cy + 90, 220, 45, (Color){220, 245, 230, 255});
+        desenharTexto(jogo.fonteJogo, "Volume da Música:", sx, cy + 75, 18, WHITE);
+        DrawRectangle(sx, cy + 105, 230, 20, (Color){70, 55, 80, 255});
+        DrawRectangle(sx, cy + 105, (int)(230.0f * jogo.volumeMusicaFase), 20, (Color){170, 235, 190, 255});
+        DrawRectangleLines(sx, cy + 105, 230, 20, WHITE);
+        DrawCircle(sx + (int)(230.0f * jogo.volumeMusicaFase), cy + 115, 11, (Color){220, 255, 230, 255});
+        desenharTexto(jogo.fonteJogo, TextFormat("%d%%", (int)(jogo.volumeMusicaFase * 100.0f + 0.5f)), sx + 245, cy + 105, 18, (Color){255, 240, 180, 255});
+
+        DrawRectangle(bx, cy + 155, 220, 45, (Color){115, 185, 135, 255});
+        DrawRectangleLines(bx, cy + 155, 220, 45, (Color){220, 245, 230, 255});
         int t1 = medirTexto(jogo.fonteJogo, "CONTINUAR", 18);
-        desenharTexto(jogo.fonteJogo, "CONTINUAR", bx + (220 - t1) / 2, cy + 103, 18, WHITE);
+        desenharTexto(jogo.fonteJogo, "CONTINUAR", bx + (220 - t1) / 2, cy + 168, 18, WHITE);
 
-        DrawRectangle(bx, cy + 150, 220, 45, (Color){110, 150, 200, 255});
-        DrawRectangleLines(bx, cy + 150, 220, 45, (Color){220, 235, 250, 255});
+        DrawRectangle(bx, cy + 215, 220, 45, (Color){110, 150, 200, 255});
+        DrawRectangleLines(bx, cy + 215, 220, 45, (Color){220, 235, 250, 255});
         int t2 = medirTexto(jogo.fonteJogo, "REINICIAR FASE", 18);
-        desenharTexto(jogo.fonteJogo, "REINICIAR FASE", bx + (220 - t2) / 2, cy + 163, 18, WHITE);
+        desenharTexto(jogo.fonteJogo, "REINICIAR FASE", bx + (220 - t2) / 2, cy + 228, 18, WHITE);
 
-        DrawRectangle(bx, cy + 210, 220, 45, (Color){215, 160, 100, 255});
-        DrawRectangleLines(bx, cy + 210, 220, 45, (Color){255, 240, 220, 255});
+        DrawRectangle(bx, cy + 275, 220, 45, (Color){215, 160, 100, 255});
+        DrawRectangleLines(bx, cy + 275, 220, 45, (Color){255, 240, 220, 255});
         int t3 = medirTexto(jogo.fonteJogo, "VOLTAR AO MENU", 18);
-        desenharTexto(jogo.fonteJogo, "VOLTAR AO MENU", bx + (220 - t3) / 2, cy + 223, 18, WHITE);
+        desenharTexto(jogo.fonteJogo, "VOLTAR AO MENU", bx + (220 - t3) / 2, cy + 288, 18, WHITE);
 
-        DrawRectangle(bx, cy + 270, 220, 45, (Color){215, 110, 110, 255});
-        DrawRectangleLines(bx, cy + 270, 220, 45, (Color){255, 225, 225, 255});
+        DrawRectangle(bx, cy + 335, 220, 45, (Color){215, 110, 110, 255});
+        DrawRectangleLines(bx, cy + 335, 220, 45, (Color){255, 225, 225, 255});
         int t4 = medirTexto(jogo.fonteJogo, "SAIR DO JOGO", 18);
-        desenharTexto(jogo.fonteJogo, "SAIR DO JOGO", bx + (220 - t4) / 2, cy + 283, 18, WHITE);
+        desenharTexto(jogo.fonteJogo, "SAIR DO JOGO", bx + (220 - t4) / 2, cy + 348, 18, WHITE);
     }
 
     if (jogo.estado == ESTADO_VITORIA) {
