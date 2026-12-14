@@ -15,3 +15,4 @@ void atualizarSentinelasEProjeteis(const Fase &fase, const Guloso &guloso, vecto
 bool aplicarObstaculos(Guloso &guloso, Fase &fase, int direcaoUltimoMovimento, bool portaAberta);
 
 bool verificarColisoesInimigos(Guloso &guloso, const vector<Inimigo> &inimigos, vector<Projetil> &projeteis);
+
