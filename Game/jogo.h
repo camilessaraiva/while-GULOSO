@@ -48,9 +48,11 @@ struct Jogo {
     Texture2D portaFSprite;
     Texture2D saidaSprite;
     Texture2D cutsceneSprites[7];
+    Texture2D fundoMenuSprite;
     vector<Inimigo> inimigos;
     vector<Projetil> projeteis;
     vector<DoceItem> doces;
+    bool fundoMenuCarregado;
     float tempoFase;
     float timerPorta;
     bool portaAberta;

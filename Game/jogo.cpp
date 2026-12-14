@@ -217,6 +217,14 @@ void inicializarJogo(Jogo &jogo) {
         jogo.fonteCarregada = false;
     }
 
+    jogo.fundoMenuCarregado = false;
+    if (FileExists("Assets/images/fundo_menu.png")) {
+        jogo.fundoMenuSprite = LoadTexture("Assets/images/fundo_menu.png");
+        GenTextureMipmaps(&jogo.fundoMenuSprite);
+        SetTextureFilter(jogo.fundoMenuSprite, TEXTURE_FILTER_TRILINEAR);
+        jogo.fundoMenuCarregado = true;
+    }
+
     jogo.fontePainel = jogo.fonteJogo;
     jogo.fontePainelCarregada = false;
 
@@ -296,6 +304,12 @@ void finalizarJogo(Jogo &jogo) {
     for (int i = 0; i < 7; i++) {
         UnloadTexture(jogo.cutsceneSprites[i]);
     }
+
+    if (jogo.fundoMenuCarregado) {
+        UnloadTexture(jogo.fundoMenuSprite);
+        jogo.fundoMenuCarregado = false;
+    }
+
 }
 
 void iniciarFase(Jogo &jogo, int faseNum) {
@@ -872,9 +886,20 @@ static void desenharTextoCentralizado(const Font &fonte, const char *texto, int 
     desenharTexto(fonte, texto, (LARGURA_JANELA - larguraTexto) / 2, y, tamanho, cor);
 }
 
+static void desenharFundoJogo(const Jogo &jogo) {
+    ClearBackground((Color){30, 20, 35, 255});
+    if (jogo.fundoMenuCarregado) {
+        Rectangle origem = {0.0f, 0.0f, (float)jogo.fundoMenuSprite.width, (float)jogo.fundoMenuSprite.height};
+        Rectangle destino = {0.0f, 0.0f, (float)LARGURA_JANELA, (float)ALTURA_JANELA};
+        DrawTexturePro(jogo.fundoMenuSprite, origem, destino, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+        DrawRectangle(0, 0, LARGURA_JANELA, ALTURA_JANELA, (Color){30, 20, 35, 200});
+    }  
+
+}
+
 void desenharJogo(const Jogo &jogo) {
     if (jogo.estado == ESTADO_MENU) {
-        ClearBackground((Color){30, 20, 35, 255});
+        desenharFundoJogo(jogo);
         int baseY = (ALTURA_JANELA - 720) / 2;
         int cx = (LARGURA_JANELA - 520) / 2;
         int caixaY = baseY + 190;
@@ -924,7 +949,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_CONFIGURACOES) {
-        ClearBackground((Color){25, 20, 35, 255});
+        desenharFundoJogo(jogo);
         int titW = medirTexto(jogo.fonteJogo, "CONFIGURAÇÕES", 32);
         desenharTexto(jogo.fonteJogo, "CONFIGURAÇÕES", (LARGURA_JANELA - titW) / 2, 55, 32, (Color){255, 182, 193, 255});
 
@@ -965,7 +990,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_PERGUNTA_PRIMEIRA_VEZ) {
-        ClearBackground((Color){35, 25, 40, 255});
+        desenharFundoJogo(jogo);
         int cx = (LARGURA_JANELA - 600) / 2;
         int cy = 160;
         int bSimX = (LARGURA_JANELA - 340) / 2;
@@ -991,7 +1016,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_CUTSCENE) {
-        ClearBackground((Color){25, 18, 30, 255});
+        desenharFundoJogo(jogo);
 
         int boxW = 1040;
         int boxH = 820;
@@ -1047,7 +1072,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_TUTORIAL) {
-        ClearBackground((Color){25, 20, 35, 255});
+        desenharFundoJogo(jogo);
         int boxW = 1220;
         int boxH = 700;
         int cx = (LARGURA_JANELA - boxW) / 2;
@@ -1074,7 +1099,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_REGRAS) {
-        ClearBackground((Color){25, 20, 35, 255});
+       desenharFundoJogo(jogo);
         desenharTextoCentralizado(jogo.fonteJogo, "REGRAS DO JOGO", 45, 42, (Color){255, 182, 193, 255});
 
         int boxW = 1220;
@@ -1109,7 +1134,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_RANKING) {
-        ClearBackground((Color){25, 20, 35, 255});
+        desenharFundoJogo(jogo);
         int titW = medirTexto(jogo.fonteJogo, "RANKING DE JOGADORES", 28);
         desenharTexto(jogo.fonteJogo, "RANKING DE JOGADORES", (LARGURA_JANELA - titW) / 2, 40, 28, (Color){255, 182, 193, 255});
 
