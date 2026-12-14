@@ -1,13 +1,13 @@
 WHILE (GULOSO) - ROTEIRO E REGRAS DO JOGO
 
 1. OBJETIVO E ROTEIRO
-O mundo dos doces saiu do controle! Controle o Guloso em um
+O mundo dos doces saiu do controle! Controle o Gulosity em um
 labirinto (30x40), colete a meta de doces de cada fase para
 liberar o Doce Dourado e corra até o portal de Saída (S)
 antes que o tempo de 5 minutos acabe.
 
 2. CONTROLES
-- Setas ou W, A, S, D: movimentam o Guloso pelo mapa
+- Setas ou W, A, S, D: movimentam o Gulosity em um mapa
 - ESC: pausa a partida ou volta ao menu
 
 3. VIDAS, FOME E TEMPO
@@ -16,7 +16,7 @@ antes que o tempo de 5 minutos acabe.
 - Se a fome zerar, você perde 1 vida e a fome volta a 100%.
 - Cada fase dura 5 minutos (300s). Se o tempo zerar, perde
   1 vida e recomeça a posição na fase.
-- Ao perder 1 vida, o Guloso fica invulnerável por 1,6s.
+- Ao perder 1 vida, o Gulosity fica invulnerável por 1,6s.
 
 4. PONTUAÇÃO E RARIDADE DOS DOCES
 - Bala: +2 pts | +5% de fome (45% de chance)
@@ -28,9 +28,9 @@ antes que o tempo de 5 minutos acabe.
 
 5. PISOS E OBSTÁCULOS
 - Parede: bloqueia totalmente a passagem.
-- Piso de Caramelo: deixa o Guloso mais lento e drena a fome
+- Piso de Caramelo: deixa o Gulosity mais lento e drena a fome
   progressivamente mais rápido (de 6% até 20% por segundo).
-- Piso de Gelo: faz o Guloso deslizar +2 casas na direção.
+- Piso de Gelo: faz o Gulosity deslizar +2 casas na direção.
 - Bolo (Estação de Energia): recupera 100% da fome (uso único).
 - Porta Temporizada: abre e fecha a cada 4 segundos.
 

@@ -207,6 +207,7 @@ void inicializarJogo(Jogo &jogo) {
     UnloadCodepoints(codepoints);
 
     jogo.scrollRegras = 0.0f;
+    jogo.estadoAnteriorRegras = ESTADO_MENU;
     jogo.linhasRegras.clear();
     string textoRegras;
     if (lerTextoArquivo("regras.txt", textoRegras)) {
@@ -394,6 +395,7 @@ void atualizarJogo(Jogo &jogo, float dt) {
             } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + 2 * passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
                 jogo.scrollRegras = 0.0f;
+                jogo.estadoAnteriorRegras = ESTADO_MENU;
                 jogo.estado = ESTADO_REGRAS;
             } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + 3 * passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
@@ -523,9 +525,9 @@ void atualizarJogo(Jogo &jogo, float dt) {
     }
 
     if (jogo.estado == ESTADO_REGRAS) {
-        if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)) {
+        if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_R)) {
             tocarClick(jogo);
-            jogo.estado = ESTADO_MENU;
+            jogo.estado= jogo.estadoAnteriorRegras;
             return;
         }
 
@@ -547,7 +549,7 @@ void atualizarJogo(Jogo &jogo, float dt) {
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 260.0f, 54.0f})) {
                 tocarClick(jogo);
-                jogo.estado = ESTADO_MENU;
+                jogo.estado = jogo.estadoAnteriorRegras;
             }
         }
         return;
@@ -667,6 +669,14 @@ void atualizarJogo(Jogo &jogo, float dt) {
 
     if (IsKeyPressed(KEY_ESCAPE)) {
         jogo.estado = ESTADO_PAUSA;
+        return;
+    }
+
+    if (IsKeyPressed(KEY_R)) {
+        tocarClick(jogo);
+        jogo.scrollRegras = 0.0f;
+        jogo.estadoAnteriorRegras = ESTADO_JOGANDO;
+        jogo.estado = ESTADO_REGRAS;
         return;
     }
 
