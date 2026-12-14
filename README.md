@@ -13,9 +13,10 @@ Após vários meteoros atingirem a Terra e liberarem radiação, os docinhos do 
 ## 🎮 Controles
 
 - **`W`, `A`, `S`, `D`** ou **Setas direcionais (`↑`, `↓`, `←`, `→`)**: movimentam o Gulosity pelo cenário.
-- **`ESC`**: pausa ou retoma o jogo (e volta ao menu nas telas de configurações, regras e ranking).
-- **`R`**: reinicia a fase atual nas telas de Vitória ou Game Over.
+- **`ESC`**: abre o menu de pausa (com opções para **Continuar**, **Reiniciar Fase**, **Voltar ao Menu** e **Sair do Jogo**) e volta ao menu nas telas de configurações, regras e ranking.
 - **Mouse**: navegação pelos menus, ajuste de volume e avanço das cutscenes.
+
+![Gameplay do while(GULOSO)](Assets/images/gameplay.gif)
 
 ---
 
