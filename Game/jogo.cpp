@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <algorithm>
+#include <sstream>
 
 using namespace std;
 
@@ -205,6 +206,22 @@ void inicializarJogo(Jogo &jogo) {
 
     UnloadCodepoints(codepoints);
 
+    jogo.scrollRegras = 0.0f;
+    jogo.linhasRegras.clear();
+    string textoRegras;
+    if (lerTextoArquivo("regras.txt", textoRegras)) {
+        istringstream ss(textoRegras);
+        string linha;
+        while (getline(ss, linha)) {
+            if (!linha.empty() && linha.back() == '\r') {
+                linha.pop_back();
+            }
+            jogo.linhasRegras.push_back(linha);
+        }
+    } else {
+        jogo.linhasRegras.push_back("Erro ao ler o arquivo de regras.");
+    }
+
     srand((unsigned int)time(NULL));
 }
 
@@ -376,6 +393,7 @@ void atualizarJogo(Jogo &jogo, float dt) {
                 jogo.estado = ESTADO_CONFIGURACOES;
             } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + 2 * passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
+                jogo.scrollRegras = 0.0f;
                 jogo.estado = ESTADO_REGRAS;
             } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + 3 * passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
@@ -504,11 +522,44 @@ void atualizarJogo(Jogo &jogo, float dt) {
         return;
     }
 
-    if (jogo.estado == ESTADO_REGRAS || jogo.estado == ESTADO_RANKING) {
+    if (jogo.estado == ESTADO_REGRAS) {
         if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)) {
             tocarClick(jogo);
             jogo.estado = ESTADO_MENU;
+            return;
         }
+
+        float roda = GetMouseWheelMove();
+        if (roda != 0.0f) jogo.scrollRegras -= roda * 45.0f;
+        if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) jogo.scrollRegras += 320.0f * dt;
+        if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) jogo.scrollRegras -= 320.0f * dt;
+
+        int boxH = 680;
+        float alturaConteudo = jogo.linhasRegras.size() * 34.0f + 40.0f;
+        float maxScroll = alturaConteudo - (float)(boxH - 20);
+        if (maxScroll < 0.0f) maxScroll = 0.0f;
+        if (jogo.scrollRegras < 0.0f) jogo.scrollRegras = 0.0f;
+        if (jogo.scrollRegras > maxScroll) jogo.scrollRegras = maxScroll;
+
+        int bx = (LARGURA_JANELA - 260) / 2;
+        int by = 120 + boxH + 45;
+        Vector2 mouse = GetMousePosition();
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 260.0f, 54.0f})) {
+                tocarClick(jogo);
+                jogo.estado = ESTADO_MENU;
+            }
+        }
+        return;
+    }
+
+    if (jogo.estado == ESTADO_RANKING) {
+        if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)) {
+            tocarClick(jogo);
+            jogo.estado = ESTADO_MENU;
+            return;
+        }
+
         int bx = (LARGURA_JANELA - 200) / 2;
         int by = 530;
         Vector2 mouse = GetMousePosition();
@@ -913,21 +964,36 @@ void desenharJogo(const Jogo &jogo) {
 
     if (jogo.estado == ESTADO_REGRAS) {
         ClearBackground((Color){25, 20, 35, 255});
-        int titW = medirTexto(jogo.fonteJogo, "REGRAS DO JOGO", 28);
-        desenharTexto(jogo.fonteJogo, "REGRAS DO JOGO", (LARGURA_JANELA - titW) / 2, 40, 28, (Color){255, 182, 193, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "REGRAS DO JOGO", 45, 42, (Color){255, 182, 193, 255});
 
-        int cx = (LARGURA_JANELA - 900) / 2;
-        int cy = 85;
-        int bx = (LARGURA_JANELA - 200) / 2;
-        int by = 530;
+        int boxW = 1220;
+        int boxH = 680;
+        int cx = (LARGURA_JANELA - boxW) / 2;
+        int cy = 120;
+        int bx = (LARGURA_JANELA - 260) / 2;
+        int by = cy + boxH + 45;
 
-        DrawRectangle(cx, cy, 900, 420, (Color){40, 30, 45, 255});
-        DrawRectangleLines(cx, cy, 900, 420, (Color){160, 120, 150, 255});
+        DrawRectangle(cx, cy, boxW, boxH, (Color){40, 30, 45, 255});
+        DrawRectangleLines(cx, cy, boxW, boxH, (Color){255, 182, 193, 255});
 
-        DrawRectangle(bx, by, 200, 40, (Color){110, 150, 200, 255});
-        DrawRectangleLines(bx, by, 200, 40, (Color){220, 235, 250, 255});
-        int tVoltar = medirTexto(jogo.fonteJogo, "VOLTAR", 18);
-        desenharTexto(jogo.fonteJogo, "VOLTAR", bx + (200 - tVoltar) / 2, by + 10, 18, WHITE);
+        BeginScissorMode(cx + 10, cy + 10, boxW - 20, boxH - 20);
+        for (size_t i = 0; i < jogo.linhasRegras.size(); i++) {
+            int y = cy + 25 + (int)i * 34 - (int)jogo.scrollRegras;
+            if (y < cy - 40 || y > cy + boxH + 20) continue;
+
+            const string &linha = jogo.linhasRegras[i];
+            bool ehTitulo = (i == 0) || (!linha.empty() && linha[0] >= '1' && linha[0] <= '9');
+            Color corLinha = ehTitulo ? (Color){255, 182, 193, 255} : WHITE;
+            int tamLinha = ehTitulo ? 24 : 21;
+            desenharTexto(jogo.fonteJogo, linha.c_str(), cx + 35, y, tamLinha, corLinha);
+        }
+        EndScissorMode();
+
+        desenharTextoCentralizado(jogo.fonteJogo, "Use a rodinha do mouse ou setas CIMA/BAIXO para rolar", cy + boxH + 12, 18, (Color){210, 190, 220, 255});
+
+        DrawRectangle(bx, by, 260, 54, (Color){110, 150, 200, 255});
+        DrawRectangleLines(bx, by, 260, 54, (Color){220, 235, 250, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "VOLTAR", by + 15, 24, WHITE);
         return;
     }
 
