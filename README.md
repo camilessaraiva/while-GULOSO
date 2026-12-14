@@ -126,3 +126,5 @@ make clean
 
 ## Autoria
 Projeto acadêmico desenvolvido por **Camile Saraiva**, **Hayllane Damasceno** e **Luiza Abbehusen**.
+
+- **Artes do jogo:** Luiza Abbehusen
