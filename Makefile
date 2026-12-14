@@ -1,9 +1,16 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -MMD -MP -I. -I./src -I./Types -I./Assets -I./Scenario -I./Character -I./Obstacles -I./Game -I/usr/local/include
-LDFLAGS = -L/usr/local/lib -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -MMD -MP -I. -I./src -I./Types -I./Assets -I./Scenario -I./Character -I./Obstacles -I./Game
 
 BUILD_DIR = build
-TARGET = $(BUILD_DIR)/while_guloso
+
+ifeq ($(OS),Windows_NT)
+	TARGET = $(BUILD_DIR)/while_guloso.exe
+	LDFLAGS = -lraylib -lopengl32 -lgdi32 -lwinmm
+else
+	CXXFLAGS += -I/usr/local/include
+	TARGET = $(BUILD_DIR)/while_guloso
+	LDFLAGS = -L/usr/local/lib -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
+endif
 
 SRCS = src/main.cpp \
        Game/jogo.cpp \
