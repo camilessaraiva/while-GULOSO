@@ -70,6 +70,9 @@ struct Jogo {
     bool fonteCarregada;
     Font fontePainel;
     bool fontePainelCarregada;
+    vector<string> linhasRegras;
+    float scrollRegras;
+    EstadoJogo estadoAnteriorRegras;
     float volumeMusica;
     float volumeEfeitos;
     float tempoPressionadoBackspace;

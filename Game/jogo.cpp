@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <algorithm>
+#include <sstream>
 
 using namespace std;
 
@@ -181,8 +182,18 @@ void inicializarJogo(Jogo &jogo) {
         jogo.musicaCarregada = true;
     }
 
-    if (FileExists("Assets/fonts/FatPix-SVG.ttf")) {
-        jogo.fonteJogo = LoadFontEx("Assets/fonts/FatPix-SVG.ttf", 64, 0, 0);
+    const char *caracteres = " !\"#$%&'()*+,-./0123456789:;<=>?@"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+        "abcdefghijklmnopqrstuvwxyz{|}~"
+        "ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ"
+        "áàâãäéèêëíìîïóòôõöúùûüç"
+        "★";
+        
+    int qtdCodepoints = 0;
+    int *codepoints = LoadCodepoints(caracteres, &qtdCodepoints);
+
+    if (FileExists("Assets/fonts/bubble-brush.ttf")) {
+        jogo.fonteJogo = LoadFontEx("Assets/fonts/bubble-brush.ttf", 64, codepoints, qtdCodepoints);
         SetTextureFilter(jogo.fonteJogo.texture, TEXTURE_FILTER_BILINEAR);
         jogo.fonteCarregada = true;
     }else {
@@ -190,13 +201,26 @@ void inicializarJogo(Jogo &jogo) {
         jogo.fonteCarregada = false;
     }
 
-    if (FileExists("Assets/fonts/FatPix-SVG.ttf")) {
-        jogo.fontePainel = LoadFontEx("Assets/fonts/FatPix-SVG.ttf", 64, 0, 0);
-        SetTextureFilter(jogo.fontePainel.texture, TEXTURE_FILTER_BILINEAR);
-        jogo.fontePainelCarregada = true;
+    jogo.fontePainel = jogo.fonteJogo;
+    jogo.fontePainelCarregada = false;
+
+    UnloadCodepoints(codepoints);
+
+    jogo.scrollRegras = 0.0f;
+    jogo.estadoAnteriorRegras = ESTADO_MENU;
+    jogo.linhasRegras.clear();
+    string textoRegras;
+    if (lerTextoArquivo("regras.txt", textoRegras)) {
+        istringstream ss(textoRegras);
+        string linha;
+        while (getline(ss, linha)) {
+            if (!linha.empty() && linha.back() == '\r') {
+                linha.pop_back();
+            }
+            jogo.linhasRegras.push_back(linha);
+        }
     } else {
-        jogo.fontePainel = GetFontDefault();
-        jogo.fontePainelCarregada = false;
+        jogo.linhasRegras.push_back("Erro ao ler o arquivo de regras.");
     }
 
     srand((unsigned int)time(NULL));
@@ -310,9 +334,13 @@ void atualizarJogo(Jogo &jogo, float dt) {
 
     if (jogo.estado == ESTADO_MENU) {
         Vector2 mouse = GetMousePosition();
-        int cx = (LARGURA_JANELA - 400) / 2;
-        int bx = (LARGURA_JANELA - 200) / 2;
-        Rectangle caixaTexto = {(float)cx, 210.0f, 400.0f, 45.0f};
+        int baseY = (ALTURA_JANELA - 720) / 2;
+        int cx = (LARGURA_JANELA - 520) / 2;
+        int caixaY = baseY + 190;
+        int bx = (LARGURA_JANELA - 320) / 2;
+        int yIni = baseY + 285;
+        int passo = 74;
+        Rectangle caixaTexto = {(float)cx, (float)caixaY, 520.0f, 60.0f};
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             if (CheckCollisionPointRec(mouse, caixaTexto)) {
@@ -357,20 +385,22 @@ void atualizarJogo(Jogo &jogo, float dt) {
         }
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, 285.0f, 200.0f, 38.0f})) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)yIni, 320.0f, 56.0f})) {
                 tocarClick(jogo);
                 if (jogo.nomeJogador.empty()) jogo.nomeJogador = "Jogador";
                 jogo.estado = ESTADO_PERGUNTA_PRIMEIRA_VEZ;
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, 335.0f, 200.0f, 38.0f})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
                 jogo.estado = ESTADO_CONFIGURACOES;
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, 385.0f, 200.0f, 38.0f})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + 2 * passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
+                jogo.scrollRegras = 0.0f;
+                jogo.estadoAnteriorRegras = ESTADO_MENU;
                 jogo.estado = ESTADO_REGRAS;
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, 435.0f, 200.0f, 38.0f})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + 3 * passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
                 jogo.estado = ESTADO_RANKING;
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, 485.0f, 200.0f, 38.0f})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)(yIni + 4 * passo), 320.0f, 56.0f})) {
                 tocarClick(jogo);
                 jogo.deveFechar = true;
             }
@@ -479,13 +509,14 @@ void atualizarJogo(Jogo &jogo, float dt) {
     }
 
     if (jogo.estado == ESTADO_TUTORIAL) {
-        int cy = 60;
-        int bx = (LARGURA_JANELA - 200) / 2;
-        int by = cy + 410;
+        int boxH = 700;
+        int cy = (ALTURA_JANELA - boxH) / 2;
+        int bx = (LARGURA_JANELA - 280) / 2;
+        int by = cy + boxH - 95;
 
         Vector2 mouse = GetMousePosition();
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 200, 45})) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 280.0f, 58.0f})) {
                 tocarClick(jogo);
                 iniciarFase(jogo, 1);
             }
@@ -493,11 +524,44 @@ void atualizarJogo(Jogo &jogo, float dt) {
         return;
     }
 
-    if (jogo.estado == ESTADO_REGRAS || jogo.estado == ESTADO_RANKING) {
+    if (jogo.estado == ESTADO_REGRAS) {
+        if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_R)) {
+            tocarClick(jogo);
+            jogo.estado= jogo.estadoAnteriorRegras;
+            return;
+        }
+
+        float roda = GetMouseWheelMove();
+        if (roda != 0.0f) jogo.scrollRegras -= roda * 45.0f;
+        if (IsKeyDown(KEY_DOWN) || IsKeyDown(KEY_S)) jogo.scrollRegras += 320.0f * dt;
+        if (IsKeyDown(KEY_UP) || IsKeyDown(KEY_W)) jogo.scrollRegras -= 320.0f * dt;
+
+        int boxH = 680;
+        float alturaConteudo = jogo.linhasRegras.size() * 34.0f + 40.0f;
+        float maxScroll = alturaConteudo - (float)(boxH - 20);
+        if (maxScroll < 0.0f) maxScroll = 0.0f;
+        if (jogo.scrollRegras < 0.0f) jogo.scrollRegras = 0.0f;
+        if (jogo.scrollRegras > maxScroll) jogo.scrollRegras = maxScroll;
+
+        int bx = (LARGURA_JANELA - 260) / 2;
+        int by = 120 + boxH + 45;
+        Vector2 mouse = GetMousePosition();
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 260.0f, 54.0f})) {
+                tocarClick(jogo);
+                jogo.estado = jogo.estadoAnteriorRegras;
+            }
+        }
+        return;
+    }
+
+    if (jogo.estado == ESTADO_RANKING) {
         if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER)) {
             tocarClick(jogo);
             jogo.estado = ESTADO_MENU;
+            return;
         }
+
         int bx = (LARGURA_JANELA - 200) / 2;
         int by = 530;
         Vector2 mouse = GetMousePosition();
@@ -510,7 +574,7 @@ void atualizarJogo(Jogo &jogo, float dt) {
         return;
     }
 
-    if (jogo.estado == ESTADO_VITORIA || jogo.estado == ESTADO_GAME_OVER) {
+    if (jogo.estado == ESTADO_VITORIA) {
         if (IsKeyPressed(KEY_R)) {
             tocarClick(jogo);
             iniciarFase(jogo, jogo.numeroFase);
@@ -535,6 +599,38 @@ void atualizarJogo(Jogo &jogo, float dt) {
             } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)b2X, (float)by, 140, 45})) {
                 tocarClick(jogo);
                 jogo.estado = ESTADO_RANKING;
+            }
+        }
+        return;
+    }
+
+    if (jogo.estado == ESTADO_GAME_OVER) {
+        if (IsKeyPressed(KEY_R)) {
+            tocarClick(jogo);
+            jogo.guloso.vidas = VIDAS_INICIAIS;
+            iniciarFase(jogo, jogo.numeroFase);
+            return;
+        }
+        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_ESCAPE)) {
+            tocarClick(jogo);
+            jogo.estado = ESTADO_MENU;
+            return;
+        }
+
+        int boardW = COLUNAS * TAM_CELULA;
+        int b1X = (boardW - 310) / 2;
+        int b2X = b1X + 170;
+        int by = (ALTURA_JANELA - 180) / 2 + 115;
+
+        Vector2 mouse = GetMousePosition();
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)b1X, (float)by, 140, 45})) {
+                tocarClick(jogo);
+                jogo.guloso.vidas = VIDAS_INICIAIS;
+                iniciarFase(jogo, jogo.numeroFase);
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)b2X, (float)by, 140, 45})) {
+                tocarClick(jogo);
+                jogo.estado = ESTADO_MENU;
             }
         }
         return;
@@ -573,6 +669,14 @@ void atualizarJogo(Jogo &jogo, float dt) {
 
     if (IsKeyPressed(KEY_ESCAPE)) {
         jogo.estado = ESTADO_PAUSA;
+        return;
+    }
+
+    if (IsKeyPressed(KEY_R)) {
+        tocarClick(jogo);
+        jogo.scrollRegras = 0.0f;
+        jogo.estadoAnteriorRegras = ESTADO_JOGANDO;
+        jogo.estado = ESTADO_REGRAS;
         return;
     }
 
@@ -699,64 +803,66 @@ void atualizarJogo(Jogo &jogo, float dt) {
     }
 }
 
+static void desenharTextoCentralizado(const Font &fonte, const char *texto, int y, int tamanho, Color cor) {
+    int larguraTexto = medirTexto(fonte, texto, tamanho);
+    desenharTexto(fonte, texto, (LARGURA_JANELA - larguraTexto) / 2, y, tamanho, cor);
+}
+
 void desenharJogo(const Jogo &jogo) {
     if (jogo.estado == ESTADO_MENU) {
         ClearBackground((Color){30, 20, 35, 255});
-        int titW = medirTexto(jogo.fonteJogo, "WHILE (GULOSO)", 50);
-        desenharTexto(jogo.fonteJogo,"WHILE (GULOSO)", (LARGURA_JANELA - titW) / 2, 75, 50, (Color){255, 182, 193, 255});
-        int subW = medirTexto(jogo.fonteJogo, "Evite o fim do mundo e coma todos os doces malvados!", 21);
-        desenharTexto(jogo.fonteJogo, "Evite o fim do mundo e coma todos os doces malvados!", (LARGURA_JANELA - subW) / 2, 140, 21, (Color){255, 205, 220, 255});
+        int baseY = (ALTURA_JANELA - 720) / 2;
+        int cx = (LARGURA_JANELA - 520) / 2;
+        int caixaY = baseY + 190;
+        int bx = (LARGURA_JANELA - 320) / 2;
+        int yIni = baseY + 285;
+        int passo = 74;
 
-        int cx = (LARGURA_JANELA - 400) / 2;
-        int bx = (LARGURA_JANELA - 200) / 2;
+        desenharTextoCentralizado(jogo.fonteJogo, "WHILE (GULOSO)",baseY, 76, (Color){255, 182, 193, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "Evite o fim do mundo e coma todos os doces malvados!", baseY + 95,28, (Color){255, 205, 220, 255});
 
-        DrawRectangle(cx, 210, 400, 45, (Color){50, 35, 55, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "Nome do Jogador: (clique para digitar)", baseY + 155, 22, (Color){245, 220, 235, 255});
+
+        DrawRectangle(cx, caixaY, 520, 60, (Color){50, 35, 55, 255});
         Color corBordaCaixa = jogo.digitandoNome ? (Color){255, 182, 193, 255} : (Color){200, 150, 180, 255};
-        DrawRectangleLines(cx, 210, 400, 45, corBordaCaixa);
-        desenharTexto(jogo.fonteJogo, "Nome do Jogador: (clique para digitar)", cx, 185, 16, (Color){245, 220, 235, 255});
+        DrawRectangleLines(cx, caixaY, 520, 60, corBordaCaixa);
 
         string textoExibido = jogo.nomeJogador;
         if (jogo.digitandoNome && ((int)(GetTime() * 2) % 2 == 0)) {
             textoExibido += "|";
         }
-        desenharTexto(jogo.fonteJogo, textoExibido.c_str(), cx + 15, 222, 22, (Color){255, 240, 180, 255});
+        desenharTexto(jogo.fonteJogo, textoExibido.c_str(), cx + 20, caixaY + 16, 28, (Color){255, 240, 180, 255});
 
-        DrawRectangle(bx, 285, 200, 38, (Color){115, 185, 135, 255});
-        DrawRectangleLines(bx, 285, 200, 38, (Color){220, 245, 230, 255});
-        int tIni = medirTexto(jogo.fonteJogo,"INICIAR", 19);
-        desenharTexto(jogo.fonteJogo, "INICIAR", bx + (200 - tIni) / 2, 294, 19, WHITE);
+        DrawRectangle(bx, yIni, 320, 56, (Color){115, 185, 135, 255});
+        DrawRectangleLines(bx, yIni, 320, 56, (Color){220, 245, 230, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "INICIAR", yIni + 15, 26, WHITE);
 
-        DrawRectangle(bx, 335, 200, 38, (Color){160, 140, 200, 255});
-        DrawRectangleLines(bx, 335, 200, 38, (Color){235, 225, 255, 255});
-        int tCfg = medirTexto(jogo.fonteJogo, "CONFIGURACOES", 17);
-        desenharTexto(jogo.fonteJogo, "CONFIGURACOES", bx + (200 - tCfg) / 2, 344, 17, WHITE);
+        DrawRectangle(bx, yIni + passo, 320, 56, (Color){160, 140, 200, 255});
+        DrawRectangleLines(bx, yIni + passo, 320, 56, (Color){235, 225, 255, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "CONFIGURAÇÕES", yIni + passo + 15, 26, WHITE);
 
-        DrawRectangle(bx, 385, 200, 38, (Color){110, 150, 200, 255});
-        DrawRectangleLines(bx, 385, 200, 38, (Color){220, 235, 250, 255});
-        int tReg = medirTexto(jogo.fonteJogo, "REGRAS", 19);
-        desenharTexto(jogo.fonteJogo, "REGRAS", bx + (200 - tReg) / 2, 394, 19, WHITE);
+        DrawRectangle(bx, yIni + 2 * passo, 320, 56, (Color){110, 150, 200, 255});
+        DrawRectangleLines(bx, yIni + 2 * passo, 320, 56, (Color){220, 235, 250, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "REGRAS", yIni + 2 * passo + 15, 26, WHITE);
 
-        DrawRectangle(bx, 435, 200, 38, (Color){215, 160, 100, 255});
-        DrawRectangleLines(bx, 435, 200, 38, (Color){255, 240, 220, 255});
-        int tRnk = medirTexto(jogo.fonteJogo, "RANKING", 19);
-        desenharTexto(jogo.fonteJogo, "RANKING", bx + (200 - tRnk) / 2, 444, 19, WHITE);
+        DrawRectangle(bx, yIni + 3 * passo, 320, 56, (Color){215, 160, 100, 255});
+        DrawRectangleLines(bx, yIni + 3 * passo, 320, 56, (Color){255, 240, 220, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "RANKING", yIni + 3 * passo + 15, 26, WHITE);
 
-        DrawRectangle(bx, 485, 200, 38, (Color){215, 110, 110, 255});
-        DrawRectangleLines(bx, 485, 200, 38, (Color){255, 225, 225, 255});
-        int tSai = medirTexto(jogo.fonteJogo, "SAIR", 19);
-        desenharTexto(jogo.fonteJogo, "SAIR", bx + (200 - tSai) / 2, 494, 19, WHITE);
+        DrawRectangle(bx, yIni + 4 * passo, 320, 56, (Color){215, 110, 110, 255});
+        DrawRectangleLines(bx, yIni + 4 * passo, 320, 56, (Color){255, 225, 225, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "SAIR", yIni + 4 * passo + 15, 26, WHITE);
 
         if (!jogo.mensagemErro.empty()) {
-            int errW = medirTexto(jogo.fonteJogo, jogo.mensagemErro.c_str(), 16);
-            desenharTexto(jogo.fonteJogo, jogo.mensagemErro.c_str(), (LARGURA_JANELA - errW) / 2, 540, 16, RED);
+            desenharTextoCentralizado(jogo.fonteJogo, jogo.mensagemErro.c_str(), yIni + 5 * passo + 10, 22, RED);
         }
         return;
     }
 
     if (jogo.estado == ESTADO_CONFIGURACOES) {
         ClearBackground((Color){25, 20, 35, 255});
-        int titW = medirTexto(jogo.fonteJogo, "CONFIGURACOES", 32);
-        desenharTexto(jogo.fonteJogo, "CONFIGURACOES", (LARGURA_JANELA - titW) / 2, 70, 32, (Color){255, 182, 193, 255});
+        int titW = medirTexto(jogo.fonteJogo, "CONFIGURAÇÕES", 32);
+        desenharTexto(jogo.fonteJogo, "CONFIGURAÇÕES", (LARGURA_JANELA - titW) / 2, 70, 32, (Color){255, 182, 193, 255});
 
         int cx = (LARGURA_JANELA - 600) / 2;
         int cy = 140;
@@ -766,7 +872,7 @@ void desenharJogo(const Jogo &jogo) {
         DrawRectangle(cx, cy, 600, 360, (Color){45, 32, 50, 255});
         DrawRectangleLines(cx, cy, 600, 360, (Color){200, 160, 210, 255});
 
-        desenharTexto(jogo.fonteJogo, "Volume da Musica:", sx, cy + 40, 20, WHITE);
+        desenharTexto(jogo.fonteJogo, "Volume da Música", sx, cy + 40, 20, WHITE);
         DrawRectangle(sx, cy + 75, 340, 22, (Color){70, 55, 80, 255});
         DrawRectangle(sx, cy + 75, (int)(340.0f * jogo.volumeMusica), 22, (Color){255, 182, 193, 255});
         DrawRectangleLines(sx, cy + 75, 340, 22, WHITE);
@@ -798,8 +904,8 @@ void desenharJogo(const Jogo &jogo) {
         DrawRectangle(cx, cy, 600, 280, (Color){50, 35, 55, 255});
         DrawRectangleLines(cx, cy, 600, 280, (Color){255, 182, 193, 255});
 
-        int tw = medirTexto(jogo.fonteJogo, "E a sua primeira vez jogando?", 28);
-        desenharTexto(jogo.fonteJogo, "E a sua primeira vez jogando?", (LARGURA_JANELA - tw) / 2, cy + 60, 28, WHITE);
+        int tw = medirTexto(jogo.fonteJogo, "Éa sua primeira vez jogando?", 28);
+        desenharTexto(jogo.fonteJogo, "É sua primeira vez jogando?", (LARGURA_JANELA - tw) / 2, cy + 60, 28, WHITE);
 
         DrawRectangle(bSimX, by, 140, 50, (Color){115, 185, 135, 255});
         DrawRectangleLines(bSimX, by, 140, 50, (Color){220, 245, 230, 255});
@@ -808,8 +914,8 @@ void desenharJogo(const Jogo &jogo) {
 
         DrawRectangle(bNaoX, by, 140, 50, (Color){215, 110, 110, 255});
         DrawRectangleLines(bNaoX, by, 140, 50, (Color){255, 225, 225, 255});
-        int tNao = medirTexto(jogo.fonteJogo, "NAO!", 24);
-        desenharTexto(jogo.fonteJogo, "NAO!", bNaoX + (140 - tNao) / 2, by + 12, 24, WHITE);
+        int tNao = medirTexto(jogo.fonteJogo, "NÃO!", 24);
+        desenharTexto(jogo.fonteJogo, "NÃO!", bNaoX + (140 - tNao) / 2, by + 12, 24, WHITE);
         return;
     }
 
@@ -827,7 +933,7 @@ void desenharJogo(const Jogo &jogo) {
         DrawRectangle(cx, cy, boxW, boxH, (Color){45, 32, 50, 255});
         DrawRectangleLines(cx, cy, boxW, boxH, (Color){200, 160, 210, 255});
 
-        const char *tit = TextFormat("HISTORIA - PARTE %d DE %d", jogo.indiceCutscene + 1, jogo.totalCutscenes);
+        const char *tit = TextFormat("HISTÓRIA - PARTE %d DE %d", jogo.indiceCutscene + 1, jogo.totalCutscenes);
         int titW = medirTexto(jogo.fonteJogo, tit, 24);
         desenharTexto(jogo.fonteJogo, tit, (LARGURA_JANELA - titW) / 2, cy + 22, 24, (Color){255, 182, 193, 255});
 
@@ -844,14 +950,14 @@ void desenharJogo(const Jogo &jogo) {
             }
             DrawRectangleLines(imgX, imgY, imgW, imgH, (Color){200, 160, 210, 255});
         } else if (jogo.indiceCutscene == 7) {
-            desenharTexto(jogo.fonteJogo, "Voce deve pegar todos os docinhos indicados por fase", cx + 70, cy + 160, 22, WHITE);
+            desenharTexto(jogo.fonteJogo, "Você deve pegar todos os docinhos indicados por fase", cx + 70, cy + 160, 22, WHITE);
             desenharTexto(jogo.fonteJogo, "para sobreviver e manter suas energias. O Guloso tem que", cx + 70, cy + 205, 22, WHITE);
             desenharTexto(jogo.fonteJogo, "se alimentar constantemente dos docinhos pelo caminho.", cx + 70, cy + 250, 22, WHITE);
             desenharTexto(jogo.fonteJogo, "Cuidado: se a fome zerar, ele perde uma de suas 3 vidas!", cx + 70, cy + 305, 22, (Color){255, 140, 140, 255});
         } else {
-            desenharTexto(jogo.fonteJogo, "A chave para escapar de cada setor e o raro DOCE DOURADO.", cx + 70, cy + 160, 22, WHITE);
-            desenharTexto(jogo.fonteJogo, "Colete a cota necessaria de doces para faze-lo surgir,", cx + 70, cy + 205, 22, WHITE);
-            desenharTexto(jogo.fonteJogo, "pegue o Doce Dourado e corra para o portal da Saida (S)!", cx + 70, cy + 250, 22, WHITE);
+            desenharTexto(jogo.fonteJogo, "A chave para escapar de cada setor é o raro DOCE DOURADO.", cx + 70, cy + 160, 22, WHITE);
+            desenharTexto(jogo.fonteJogo, "Colete a cota necessária de doces para fazê-lo  surgir,", cx + 70, cy + 205, 22, WHITE);
+            desenharTexto(jogo.fonteJogo, "pegue o Doce Dourado e corra para o portal da Saída (S)!", cx + 70, cy + 250, 22, WHITE);
             if (jogo.DoceDouradoSprite.id > 0) {
                 int doceTam = 120;
                 Rectangle origem = { 0.0f, 0.0f, (float)jogo.DoceDouradoSprite.width, (float)jogo.DoceDouradoSprite.height };
@@ -871,47 +977,63 @@ void desenharJogo(const Jogo &jogo) {
 
     if (jogo.estado == ESTADO_TUTORIAL) {
         ClearBackground((Color){25, 20, 35, 255});
-        int cx = (LARGURA_JANELA - 800) / 2;
-        int cy = 60;
-        int bx = (LARGURA_JANELA - 200) / 2;
-        int by = cy + 410;
+        int boxW = 1220;
+        int boxH = 700;
+        int cx = (LARGURA_JANELA - boxW) / 2;
+        int cy = (ALTURA_JANELA - boxH) / 2;
+        int bx = (LARGURA_JANELA - 280) / 2;
+        int by = cy + boxH - 95;
 
-        DrawRectangle(cx, cy, 800, 480, (Color){45, 35, 55, 255});
-        DrawRectangleLines(cx, cy, 800, 480, (Color){255, 182, 193, 255});
+        DrawRectangle(cx, cy, boxW, boxH, (Color){45, 35, 55, 255});
+        DrawRectangleLines(cx, cy, boxW, boxH, (Color){255, 182, 193, 255});
 
-        int titW = medirTexto(jogo.fonteJogo, "TUTORIAL & CONTROLES", 26);
-        desenharTexto(jogo.fonteJogo, "TUTORIAL & CONTROLES", (LARGURA_JANELA - titW) / 2, cy + 30, 26, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "• Teclas W, A, S, D ou SETAS: Movimentam o Guloso", cx + 50, cy + 100, 19, WHITE);
-        desenharTexto(jogo.fonteJogo, "• Fome & Energia: A barra diminui com o tempo!", cx + 50, cy + 140, 19, (Color){255, 200, 120, 255});
-        desenharTexto(jogo.fonteJogo, "• Doces Normais: Balas, Chocolates, Rosquinhas, Cupcakes e Bolos", cx + 50, cy + 180, 18, WHITE);
-        desenharTexto(jogo.fonteJogo, "• Piso de Caramelo: Deixa lento e drena a fome aos poucos", cx + 50, cy + 220, 18, (Color){255, 160, 90, 255});
-        desenharTexto(jogo.fonteJogo, "• Pirulito: Recupera 100% da fome (uso unico)", cx + 50, cy + 260, 18, (Color){255, 140, 180, 255});
-        desenharTexto(jogo.fonteJogo, "• Inimigos & Sentinela: Tiram 1 VIDA direta se atingirem voce", cx + 50, cy + 300, 18, (Color){255, 120, 120, 255});
-        desenharTexto(jogo.fonteJogo, "• Meta: Pegue o Doce Dourado e va para a Saida (S)", cx + 50, cy + 340, 18, (Color){140, 235, 160, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "TUTORIAL E CONTROLES", cy + 40, 40, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "★ Teclas W, A, S, D ou SETAS: Movimentam o Guloso", cx + 65, cy + 125, 25, WHITE);
+        desenharTexto(jogo.fonteJogo, "★ Fome e Energia: A barra diminui com o tempo!", cx + 65, cy + 187, 25, (Color){255, 200, 120, 255});
+        desenharTexto(jogo.fonteJogo, "★ Doces Normais: Balas, Chocolates, Rosquinhas, Cupcakes e Bolos", cx + 65, cy + 249, 25, WHITE);
+        desenharTexto(jogo.fonteJogo, "★ Piso de Caramelo: Deixa lento e drena a fome aos poucos", cx + 65, cy + 311, 25, (Color){255, 160, 90, 255});
+        desenharTexto(jogo.fonteJogo, "★ Pirulito: Recupera 100% da fome (uso único)", cx + 65, cy + 373, 25, (Color){255, 140, 180, 255});
+        desenharTexto(jogo.fonteJogo, "★ Inimigos e Sentinela: Tiram 1 VIDA direta se atingirem você", cx + 65, cy + 435, 25, (Color){255, 120, 120, 255});
+        desenharTexto(jogo.fonteJogo, "★ Meta: Pegue o Doce Dourado e vá para a Saída (S)", cx + 65, cy + 497, 25, (Color){140, 235, 160, 255});
 
-        DrawRectangleLines(bx, by, 200, 45, (Color){220, 245, 230, 255});
-        int tJogar = medirTexto(jogo.fonteJogo, "JOGAR AGORA", 20);
-        desenharTexto(jogo.fonteJogo, "JOGAR AGORA", bx + (200 - tJogar) / 2, by + 12, 20, WHITE);
+        DrawRectangle(bx, by, 280, 58, (Color){115, 185, 135, 255});
+        DrawRectangleLines(bx, by, 280, 58, (Color){220, 245, 230, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "JOGAR AGORA", by + 16, 26, WHITE);
         return;
     }
 
     if (jogo.estado == ESTADO_REGRAS) {
         ClearBackground((Color){25, 20, 35, 255});
-        int titW = medirTexto(jogo.fonteJogo, "REGRAS DO JOGO", 28);
-        desenharTexto(jogo.fonteJogo, "REGRAS DO JOGO", (LARGURA_JANELA - titW) / 2, 40, 28, (Color){255, 182, 193, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "REGRAS DO JOGO", 45, 42, (Color){255, 182, 193, 255});
 
-        int cx = (LARGURA_JANELA - 900) / 2;
-        int cy = 85;
-        int bx = (LARGURA_JANELA - 200) / 2;
-        int by = 530;
+        int boxW = 1220;
+        int boxH = 680;
+        int cx = (LARGURA_JANELA - boxW) / 2;
+        int cy = 120;
+        int bx = (LARGURA_JANELA - 260) / 2;
+        int by = cy + boxH + 45;
 
-        DrawRectangle(cx, cy, 900, 420, (Color){40, 30, 45, 255});
-        DrawRectangleLines(cx, cy, 900, 420, (Color){160, 120, 150, 255});
+        DrawRectangle(cx, cy, boxW, boxH, (Color){40, 30, 45, 255});
+        DrawRectangleLines(cx, cy, boxW, boxH, (Color){255, 182, 193, 255});
 
-        DrawRectangle(bx, by, 200, 40, (Color){110, 150, 200, 255});
-        DrawRectangleLines(bx, by, 200, 40, (Color){220, 235, 250, 255});
-        int tVoltar = medirTexto(jogo.fonteJogo, "VOLTAR", 18);
-        desenharTexto(jogo.fonteJogo, "VOLTAR", bx + (200 - tVoltar) / 2, by + 10, 18, WHITE);
+        BeginScissorMode(cx + 10, cy + 10, boxW - 20, boxH - 20);
+        for (size_t i = 0; i < jogo.linhasRegras.size(); i++) {
+            int y = cy + 25 + (int)i * 34 - (int)jogo.scrollRegras;
+            if (y < cy - 40 || y > cy + boxH + 20) continue;
+
+            const string &linha = jogo.linhasRegras[i];
+            bool ehTitulo = (i == 0) || (!linha.empty() && linha[0] >= '1' && linha[0] <= '9');
+            Color corLinha = ehTitulo ? (Color){255, 182, 193, 255} : WHITE;
+            int tamLinha = ehTitulo ? 24 : 21;
+            desenharTexto(jogo.fonteJogo, linha.c_str(), cx + 35, y, tamLinha, corLinha);
+        }
+        EndScissorMode();
+
+        desenharTextoCentralizado(jogo.fonteJogo, "Use a rodinha do mouse ou setas CIMA/BAIXO para rolar", cy + boxH + 12, 18, (Color){210, 190, 220, 255});
+
+        DrawRectangle(bx, by, 260, 54, (Color){110, 150, 200, 255});
+        DrawRectangleLines(bx, by, 260, 54, (Color){220, 235, 250, 255});
+        desenharTextoCentralizado(jogo.fonteJogo, "VOLTAR", by + 15, 24, WHITE);
         return;
     }
 
@@ -930,12 +1052,12 @@ void desenharJogo(const Jogo &jogo) {
         DrawRectangleLines(cx, cy, 900, 420, (Color){160, 120, 150, 255});
 
         desenharTexto(jogo.fonteJogo, "POS", cx + 30, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "NOME", cx + 100, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "PARTIDAS", cx + 320, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "VITORIAS", cx + 440, cy + 20, 16, (Color){140, 235, 160, 255});
-        desenharTexto(jogo.fonteJogo, "DERROTAS", cx + 560, cy + 20, 16, (Color){255, 130, 130, 255});
-        desenharTexto(jogo.fonteJogo, "MAIOR PTS", cx + 680, cy + 20, 16, (Color){255, 240, 180, 255});
-        desenharTexto(jogo.fonteJogo, "FASES", cx + 800, cy + 20, 16, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "NOME", cx + 110, cy + 20, 16, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "PARTIDAS", cx + 350, cy + 20, 16, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "VITÓRIAS", cx + 490, cy + 20, 16, (Color){140, 235, 160, 255});
+        desenharTexto(jogo.fonteJogo, "DERROTAS", cx + 630, cy + 20, 16, (Color){255, 130, 130, 255});
+        desenharTexto(jogo.fonteJogo, "MAIOR PTS", cx + 780, cy + 20, 16, (Color){255, 240, 180, 255});
+       
 
         DrawLine(cx + 20, cy + 45, cx + 870, cy + 45, (Color){120, 90, 110, 255});
 
@@ -943,12 +1065,12 @@ void desenharJogo(const Jogo &jogo) {
         for (int i = 0; i < maxItens; i++) {
             int y = cy + 60 + i * 32;
             desenharTexto(jogo.fonteJogo, TextFormat("%d.", i + 1), cx + 30, y, 16, WHITE);
-            desenharTexto(jogo.fonteJogo, ranking[i].nome, cx + 100, y, 16, WHITE);
+            desenharTexto(jogo.fonteJogo, ranking[i].nome, cx + 110, y, 16, WHITE);
             desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].partidasJogadas), cx + 350, y, 16, WHITE);
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].vitorias), cx + 470, y, 16, (Color){140, 235, 160, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].derrotas), cx + 590, y, 16, (Color){255, 130, 130, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].maiorPontuacao), cx + 700, y, 16, (Color){255, 240, 180, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].fasesConcluidas), cx + 820, y, 16, WHITE);
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].vitorias), cx + 490, y, 16, (Color){140, 235, 160, 255});
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].derrotas), cx + 630, y, 16, (Color){255, 130, 130, 255});
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].maiorPontuacao), cx + 780, y, 16, (Color){255, 240, 180, 255});
+            
         }
 
         DrawRectangle(bx, by, 200, 40, (Color){110, 150, 200, 255});
@@ -999,7 +1121,7 @@ void desenharJogo(const Jogo &jogo) {
     }
 
     if (jogo.estado == ESTADO_VITORIA) {
-        desenharMensagem("PARABENS", "Voce comeu todos os doces e evitou o caos!", (Color){60, 240, 90, 255}, jogo.fonteJogo);
+        desenharMensagem("PARABÉNS", "Você comeu todos os doces e evitou o caos!", (Color){60, 240, 90, 255}, jogo.fonteJogo);
         int boardW = COLUNAS * TAM_CELULA;
         int b1X = (boardW - 310) / 2;
         int b2X = b1X + 170;
@@ -1028,7 +1150,7 @@ void desenharJogo(const Jogo &jogo) {
 
         DrawRectangle(b2X, by, 140, 45, (Color){180, 50, 50, 255});
         DrawRectangleLines(b2X, by, 140, 45, WHITE);
-        int tRnk = medirTexto(jogo.fonteJogo, "RANKING", 17);
-        desenharTexto(jogo.fonteJogo, "RANKING", b2X + (140 - tRnk) / 2, by + 13, 17, WHITE);
+        int tRnk = medirTexto(jogo.fonteJogo, "MENU", 17);
+        desenharTexto(jogo.fonteJogo, "MENU", b2X + (140 - tRnk) / 2, by + 13, 17, WHITE);
     }
 }

@@ -173,78 +173,86 @@ void desenharDoces(const vector<DoceItem> &doces, Texture2D doceBala, Texture2D 
     }
 }
 
+static void desenharTextoPainel(Font fonte, int px, const char *texto, int y, int tamanho, Color cor) {
+    int largura = medirTexto(fonte, texto, tamanho);
+    desenharTexto(fonte, texto, px + (PAINEL_LARGURA - largura) / 2, y, tamanho, cor);
+}
+
 void desenharPainel(const Guloso &guloso, int numeroFase, float tempoRestante, int metaDoces, Texture2D coracaoSprite, Texture2D frangoSprite, Font fonte) {
     int px = COLUNAS * TAM_CELULA;
     DrawRectangle(px, 0, PAINEL_LARGURA, ALTURA_JANELA, (Color){45, 30, 40, 255});
     DrawLine(px, 0, px, ALTURA_JANELA, (Color){85, 60, 75, 255});
 
-    desenharTexto(fonte, "WHILE (GULOSO)", px + 40, 25, 24, (Color){255, 182, 193, 255});
-    desenharTexto(fonte, TextFormat("FASE %d DE %d", numeroFase, NUM_FASES), px + 80, 58, 16, (Color){230, 210, 220, 255});
+    desenharTextoPainel(fonte, px, "WHILE (GULOSO)", 50, 28, (Color){255, 182, 193, 255});
+    desenharTextoPainel(fonte, px, TextFormat("FASE %d DE %d", numeroFase, NUM_FASES), 95, 20, (Color){230, 210, 220, 255});
+    DrawLine(px + 25, 145, px + PAINEL_LARGURA - 25, 145, (Color){90, 70, 85, 255});
 
-    desenharTexto(fonte, "VIDAS:", px + 25, 95, 15, WHITE);
+    desenharTextoPainel(fonte, px, "VIDAS", 175, 19, WHITE);
     Rectangle origemCoracao = { 0.0f, 0.0f, (float)coracaoSprite.width, (float)coracaoSprite.height };
     for (int i = 0; i < VIDAS_INICIAIS; i++) {
-        float hx = (float)(px + 100 + i * 26);
-        float hy = 102.0f;
-        float tamCoracao = 30.0f;
+        float hx = (float)(px + 95 + i * 55);
+        float hy = 225.0f;
+        float tamCoracao = 42.0f;
         Rectangle destinoCoracao = { hx - tamCoracao / 2.0f, hy - tamCoracao / 2.0f, tamCoracao, tamCoracao };
         Color corCoracao = (i < guloso.vidas) ? WHITE : (Color){80, 65, 75, 140};
         DrawTexturePro(coracaoSprite, origemCoracao, destinoCoracao, (Vector2){0.0f, 0.0f}, 0.0f, corCoracao);
     }
 
-    desenharTexto(fonte, "FOME / SACIEDADE:", px + 25, 130, 15, WHITE);
+    desenharTextoPainel(fonte, px, "FOME / SACIEDADE", 275, 18, WHITE);
 
     float pct = guloso.energia / (float)ENERGIA_MAXIMA;
     if (pct < 0.0f) pct = 0.0f;
     if (pct > 1.0f) pct = 1.0f;
 
-    float fx = (float)(px + 72);
-    float fy = 162.0f;
-    float tamFrango = 84.0f;
+    float fx = (float)(px + 68);
+    float fy = 340.0f;
+    float tamFrango = 92.0f;
     Rectangle origemFrango = { 0.0f, 0.0f, (float)frangoSprite.width, (float)frangoSprite.height };
     Rectangle destinoFrango = { fx - tamFrango / 2.0f, fy - tamFrango / 2.0f, tamFrango, tamFrango };
     Color corFrango = (pct <= 0.05f) ? (Color){110, 100, 105, 170} : ((pct <= 0.30f) ? (Color){255, 195, 175, 255} : WHITE);
     DrawTexturePro(frangoSprite, origemFrango, destinoFrango, (Vector2){0.0f, 0.0f}, 0.0f, corFrango);
 
-    DrawRectangle(px + 130, 152, 135, 16, (Color){25, 15, 20, 255});
-    DrawRectangleLines(px + 130, 152, 135, 16, (Color){140, 110, 125, 255});
+    DrawRectangle(px + 122, 328, 152, 24, (Color){25, 15, 20, 255});
+    DrawRectangleLines(px + 122, 328, 152, 24, (Color){140, 110, 125, 255});
     Color corBarraAux = (pct > 0.5f) ? (Color){210, 130, 50, 255} : ((pct > 0.25f) ? (Color){230, 170, 40, 255} : RED);
-    DrawRectangle(px + 132, 154, (int)(131 * pct), 12, corBarraAux);
-    desenharTexto(fonte, TextFormat("%d%%", (int)(pct * 100)), px + 175, 153, 13, WHITE);
+    DrawRectangle(px + 124, 330, (int)(148 * pct), 20, corBarraAux);
+    const char *txtPct = TextFormat("%d%%", (int)(pct * 100));
+    int wPct = medirTexto(fonte, txtPct, 16);
+    desenharTexto(fonte, txtPct, px + 122 + (152 - wPct) / 2, 332, 16, WHITE);
 
     int min = (int)tempoRestante / 60;
     int seg = (int)tempoRestante % 60;
-    desenharTexto(fonte, "TEMPO RESTANTE:", px + 25, 190, 15, WHITE);
+    desenharTextoPainel(fonte, px, "TEMPO RESTANTE", 405, 18, WHITE);
     Color corTempo = (tempoRestante < 60.0f) ? RED : (Color){180, 240, 255, 255};
-    desenharTexto(fonte, TextFormat("%02d:%02d", min, seg), px + 180, 190, 18, corTempo);
+    desenharTextoPainel(fonte, px, TextFormat("%02d:%02d", min, seg), 435, 32, corTempo);
 
-    DrawLine(px + 25, 225, px + 265, 225, (Color){90, 70, 85, 255});
+    DrawLine(px + 25, 495, px + PAINEL_LARGURA - 25, 495, (Color){90, 70, 85, 255});
 
-    desenharTexto(fonte, "INVENTARIO & DOCES", px + 45, 240, 17, (Color){255, 200, 100, 255});
-    desenharTexto(fonte, TextFormat("Doces: %d / %d", guloso.docesColetados, metaDoces), px + 25, 275, 16, WHITE);
-    desenharTexto(fonte, TextFormat("Pontuacao: %d pts", guloso.pontos), px + 25, 305, 16, (Color){255, 230, 120, 255});
+    desenharTextoPainel(fonte, px, "INVENTÁRIO E DOCES", 525, 20, (Color){255, 200, 100, 255});
+    desenharTexto(fonte, TextFormat("Doces: %d / %d", guloso.docesColetados, metaDoces), px + 25, 575, 20, WHITE);
+    desenharTexto(fonte, TextFormat("Pontuação: %d pts", guloso.pontos), px + 25, 615, 20, (Color){255, 230, 120, 255});
 
-    desenharTexto(fonte, "Doce Dourado:", px + 25, 345, 15, WHITE);
-    int dx = px + 180;
-    int dy = 352;
+    desenharTexto(fonte, "Doce Dourado:", px + 25, 665, 18, WHITE);
+    int dx = px + 55;
+    int dy = 712;
     if (guloso.temDoceDourado) {
-        DrawCircle(dx, dy, 12, (Color){255, 215, 0, 255});
-        DrawCircleLines(dx, dy, 12, WHITE);
-        DrawCircle(dx, dy, 6, (Color){255, 245, 140, 255});
-        desenharTexto(fonte, "OBTIDO!", px + 205, 345, 14, (Color){100, 255, 120, 255});
+        DrawCircle(dx, dy, 14, (Color){255, 215, 0, 255});
+        DrawCircleLines(dx, dy, 14, WHITE);
+        DrawCircle(dx, dy, 7, (Color){255, 245, 140, 255});
+        desenharTexto(fonte, "OBTIDO!", px + 82, 703, 18, (Color){100, 255, 120, 255});
     } else {
-        DrawCircle(dx, dy, 12, (Color){90, 80, 85, 140});
-        DrawCircleLines(dx, dy, 12, (Color){120, 110, 115, 140});
-        DrawCircle(dx, dy, 6, (Color){100, 95, 100, 140});
-        desenharTexto(fonte, "PENDENTE", px + 200, 345, 13, (Color){160, 145, 150, 180});
+        DrawCircle(dx, dy, 14, (Color){90, 80, 85, 140});
+        DrawCircleLines(dx, dy, 14, (Color){120, 110, 115, 140});
+        DrawCircle(dx, dy, 7, (Color){100, 95, 100, 140});
+        desenharTexto(fonte, "PENDENTE", px + 82, 703, 18, (Color){160, 145, 150, 180});
     }
 
-    DrawLine(px + 25, 395, px + 265, 395, (Color){90, 70, 85, 255});
+    DrawLine(px + 25, 760, px + PAINEL_LARGURA - 25, 760, (Color){90, 70, 85, 255});
 
-    desenharTexto(fonte, "CONTROLES:", px + 25, 415, 15, (Color){200, 190, 200, 255});
-    desenharTexto(fonte, "• Mover: Setas ou W A S D", px + 25, 440, 13, (Color){180, 175, 180, 255});
-    desenharTexto(fonte, "• R: Ver regras da fase", px + 25, 465, 13, (Color){180, 175, 180, 255});
-    desenharTexto(fonte, "• ESC: Menu principal", px + 25, 490, 13, (Color){180, 175, 180, 255});
+    desenharTextoPainel(fonte, px, "CONTROLES", 790, 19, (Color){200, 190, 200, 255});
+    desenharTexto(fonte, "★ Mover: Setas ou W A S D", px + 22, 835, 16, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "★ R: Ver regras da fase", px + 22, 875, 16, (Color){180, 175, 180, 255});
+    desenharTexto(fonte, "★ ESC: Pausar / Menu", px + 22, 915, 16, (Color){180, 175, 180, 255});
 }
 
 void desenharMensagem(const char *titulo, const char *subtitulo, Color cor, Font fonte) {
