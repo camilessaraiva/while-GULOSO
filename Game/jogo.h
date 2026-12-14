@@ -87,3 +87,4 @@ void atualizarJogo(Jogo &jogo, float dt);
 void desenharJogo(const Jogo &jogo);
 
 void finalizarJogo(Jogo &jogo);
+

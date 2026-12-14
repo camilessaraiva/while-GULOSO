@@ -98,3 +98,4 @@ struct Estatistica {
     int maiorPontuacao;
     int fasesConcluidas;
 };
+
