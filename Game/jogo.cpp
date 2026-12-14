@@ -572,7 +572,7 @@ void atualizarJogo(Jogo &jogo, float dt) {
         return;
     }
 
-    if (jogo.estado == ESTADO_VITORIA || jogo.estado == ESTADO_GAME_OVER) {
+    if (jogo.estado == ESTADO_VITORIA) {
         if (IsKeyPressed(KEY_R)) {
             tocarClick(jogo);
             iniciarFase(jogo, jogo.numeroFase);
@@ -597,6 +597,38 @@ void atualizarJogo(Jogo &jogo, float dt) {
             } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)b2X, (float)by, 140, 45})) {
                 tocarClick(jogo);
                 jogo.estado = ESTADO_RANKING;
+            }
+        }
+        return;
+    }
+
+    if (jogo.estado == ESTADO_GAME_OVER) {
+        if (IsKeyPressed(KEY_R)) {
+            tocarClick(jogo);
+            jogo.guloso.vidas = VIDAS_INICIAIS;
+            iniciarFase(jogo, jogo.numeroFase);
+            return;
+        }
+        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_ESCAPE)) {
+            tocarClick(jogo);
+            jogo.estado = ESTADO_MENU;
+            return;
+        }
+
+        int boardW = COLUNAS * TAM_CELULA;
+        int b1X = (boardW - 310) / 2;
+        int b2X = b1X + 170;
+        int by = (ALTURA_JANELA - 180) / 2 + 115;
+
+        Vector2 mouse = GetMousePosition();
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)b1X, (float)by, 140, 45})) {
+                tocarClick(jogo);
+                jogo.guloso.vidas = VIDAS_INICIAIS;
+                iniciarFase(jogo, jogo.numeroFase);
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)b2X, (float)by, 140, 45})) {
+                tocarClick(jogo);
+                jogo.estado = ESTADO_MENU;
             }
         }
         return;
@@ -1110,7 +1142,7 @@ void desenharJogo(const Jogo &jogo) {
 
         DrawRectangle(b2X, by, 140, 45, (Color){180, 50, 50, 255});
         DrawRectangleLines(b2X, by, 140, 45, WHITE);
-        int tRnk = medirTexto(jogo.fonteJogo, "RANKING", 17);
-        desenharTexto(jogo.fonteJogo, "RANKING", b2X + (140 - tRnk) / 2, by + 13, 17, WHITE);
+        int tRnk = medirTexto(jogo.fonteJogo, "MENU", 17);
+        desenharTexto(jogo.fonteJogo, "MENU", b2X + (140 - tRnk) / 2, by + 13, 17, WHITE);
     }
 }
