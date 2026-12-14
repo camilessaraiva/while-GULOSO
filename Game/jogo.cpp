@@ -808,8 +808,6 @@ void desenharJogo(const Jogo &jogo) {
         int yIni = baseY + 285;
         int passo = 74;
 
-        
-        
         desenharTextoCentralizado(jogo.fonteJogo, "WHILE (GULOSO)",baseY, 76, (Color){255, 182, 193, 255});
         desenharTextoCentralizado(jogo.fonteJogo, "Evite o fim do mundo e coma todos os doces malvados!", baseY + 95,28, (Color){255, 205, 220, 255});
 
