@@ -66,6 +66,9 @@ struct Jogo {
     bool somCarregado;
     Music musicaMenu;
     bool musicaCarregada;
+    Music musicaFase;
+    bool musicaFaseCarregada;
+    bool musicaFasePausada;
     Font fonteJogo;
     bool fonteCarregada;
     Font fontePainel;
@@ -74,10 +77,12 @@ struct Jogo {
     float scrollRegras;
     EstadoJogo estadoAnteriorRegras;
     float volumeMusica;
+    float volumeMusicaFase;
     float volumeEfeitos;
     float tempoPressionadoBackspace;
     float tempoRepeticaoBackspace;
     bool arrastandoMusica;
+    bool arrastandoMusicaFase;
     bool arrastandoEfeitos;
 };
 

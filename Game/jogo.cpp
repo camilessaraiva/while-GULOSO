@@ -84,11 +84,15 @@ void inicializarJogo(Jogo &jogo) {
     jogo.mensagemErro = "";
     jogo.deveFechar = false;
     jogo.volumeMusica = 0.35f;
+    jogo.volumeMusicaFase = 0.35f;
     jogo.volumeEfeitos = 0.60f;
     jogo.tempoPressionadoBackspace = 0.0f;
     jogo.tempoRepeticaoBackspace = 0.0f;
     jogo.arrastandoMusica = false;
+    jogo.arrastandoMusicaFase = false;
     jogo.arrastandoEfeitos = false;
+    jogo.musicaFaseCarregada = false;
+    jogo.musicaFasePausada = false;
     jogo.fonteCarregada = false;
     jogo.fontePainelCarregada = false;
     jogo.gulosoSprite = LoadTexture("Assets/images/guloso.png");
@@ -182,6 +186,18 @@ void inicializarJogo(Jogo &jogo) {
         jogo.musicaCarregada = true;
     }
 
+    if (FileExists("Assets/sounds/musica_fases.wav")) {
+        jogo.musicaFase = LoadMusicStream("Assets/sounds/musica_fases.wav");
+        jogo.musicaFase.looping = true;
+        SetMusicVolume(jogo.musicaFase, jogo.volumeMusicaFase);
+        jogo.musicaFaseCarregada = true;
+    } else if (FileExists("musica_fases.wav")) {
+        jogo.musicaFase = LoadMusicStream("musica_fases.wav");
+        jogo.musicaFase.looping = true;
+        SetMusicVolume(jogo.musicaFase, jogo.volumeMusicaFase);
+        jogo.musicaFaseCarregada = true;
+    }
+
     const char *caracteres = " !\"#$%&'()*+,-./0123456789:;<=>?@"
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
         "abcdefghijklmnopqrstuvwxyz{|}~"
@@ -241,6 +257,10 @@ void finalizarJogo(Jogo &jogo) {
     if (jogo.musicaCarregada) {
         UnloadMusicStream(jogo.musicaMenu);
         jogo.musicaCarregada = false;
+    }
+    if (jogo.musicaFaseCarregada) {
+        UnloadMusicStream(jogo.musicaFase);
+        jogo.musicaFaseCarregada = false;
     }
     if (jogo.fonteCarregada) {
     UnloadFont(jogo.fonteJogo);
@@ -314,6 +334,12 @@ void iniciarFase(Jogo &jogo, int faseNum) {
         tentarSpawnDoce(jogo);
     }
 
+    if (jogo.musicaFaseCarregada) {
+        StopMusicStream(jogo.musicaFase);
+        PlayMusicStream(jogo.musicaFase);
+        jogo.musicaFasePausada = false;
+    }
+
     jogo.estado = ESTADO_JOGANDO;
 }
 
@@ -328,6 +354,28 @@ void atualizarJogo(Jogo &jogo, float dt) {
         } else {
             if (IsMusicStreamPlaying(jogo.musicaMenu)) {
                 StopMusicStream(jogo.musicaMenu);
+            }
+        }
+    }
+
+    if (jogo.musicaFaseCarregada) {
+        if (jogo.estado == ESTADO_JOGANDO) {
+            if (jogo.musicaFasePausada) {
+                ResumeMusicStream(jogo.musicaFase);
+                jogo.musicaFasePausada = false;
+            } else if (!IsMusicStreamPlaying(jogo.musicaFase)) {
+                PlayMusicStream(jogo.musicaFase);
+            }
+            UpdateMusicStream(jogo.musicaFase);
+        } else if (jogo.estado == ESTADO_PAUSA) {
+            if (IsMusicStreamPlaying(jogo.musicaFase)) {
+                PauseMusicStream(jogo.musicaFase);
+                jogo.musicaFasePausada = true;
+            }
+        } else {
+            if (IsMusicStreamPlaying(jogo.musicaFase) || jogo.musicaFasePausada) {
+                StopMusicStream(jogo.musicaFase);
+                jogo.musicaFasePausada = false;
             }
         }
     }
@@ -412,13 +460,14 @@ void atualizarJogo(Jogo &jogo, float dt) {
         if (IsKeyPressed(KEY_ESCAPE)) {
             tocarClick(jogo);
             jogo.arrastandoMusica = false;
+            jogo.arrastandoMusicaFase = false;
             jogo.arrastandoEfeitos = false;
             jogo.estado = ESTADO_MENU;
             return;
         }
 
         int cx = (LARGURA_JANELA - 600) / 2;
-        int cy = 140;
+        int cy = 120;
         int sx = cx + 80;
         int bx = (LARGURA_JANELA - 200) / 2;
 
@@ -432,15 +481,23 @@ void atualizarJogo(Jogo &jogo, float dt) {
                 jogo.volumeMusica = v;
                 if (jogo.musicaCarregada) SetMusicVolume(jogo.musicaMenu, jogo.volumeMusica);
             } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)sx - 10, (float)cy + 165, 360, 42})) {
+                jogo.arrastandoMusicaFase = true;
+                float v = (mouse.x - sx) / 340.0f;
+                if (v < 0.0f) v = 0.0f;
+                if (v > 1.0f) v = 1.0f;
+                jogo.volumeMusicaFase = v;
+                if (jogo.musicaFaseCarregada) SetMusicVolume(jogo.musicaFase, jogo.volumeMusicaFase);
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)sx - 10, (float)cy + 265, 360, 42})) {
                 jogo.arrastandoEfeitos = true;
                 float v = (mouse.x - sx) / 340.0f;
                 if (v < 0.0f) v = 0.0f;
                 if (v > 1.0f) v = 1.0f;
                 jogo.volumeEfeitos = v;
                 if (jogo.somCarregado) SetSoundVolume(jogo.somClick, jogo.volumeEfeitos);
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 290, 200, 42})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)cy + 365, 200, 42})) {
                 tocarClick(jogo);
                 jogo.arrastandoMusica = false;
+                jogo.arrastandoMusicaFase = false;
                 jogo.arrastandoEfeitos = false;
                 jogo.estado = ESTADO_MENU;
                 return;
@@ -454,6 +511,12 @@ void atualizarJogo(Jogo &jogo, float dt) {
                 if (v > 1.0f) v = 1.0f;
                 jogo.volumeMusica = v;
                 if (jogo.musicaCarregada) SetMusicVolume(jogo.musicaMenu, jogo.volumeMusica);
+            } else if (jogo.arrastandoMusicaFase) {
+                float v = (mouse.x - sx) / 340.0f;
+                if (v < 0.0f) v = 0.0f;
+                if (v > 1.0f) v = 1.0f;
+                jogo.volumeMusicaFase = v;
+                if (jogo.musicaFaseCarregada) SetMusicVolume(jogo.musicaFase, jogo.volumeMusicaFase);
             } else if (jogo.arrastandoEfeitos) {
                 float v = (mouse.x - sx) / 340.0f;
                 if (v < 0.0f) v = 0.0f;
@@ -465,6 +528,7 @@ void atualizarJogo(Jogo &jogo, float dt) {
 
         if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
             jogo.arrastandoMusica = false;
+            jogo.arrastandoMusicaFase = false;
             jogo.arrastandoEfeitos = false;
         }
         return;
@@ -862,34 +926,41 @@ void desenharJogo(const Jogo &jogo) {
     if (jogo.estado == ESTADO_CONFIGURACOES) {
         ClearBackground((Color){25, 20, 35, 255});
         int titW = medirTexto(jogo.fonteJogo, "CONFIGURAÇÕES", 32);
-        desenharTexto(jogo.fonteJogo, "CONFIGURAÇÕES", (LARGURA_JANELA - titW) / 2, 70, 32, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "CONFIGURAÇÕES", (LARGURA_JANELA - titW) / 2, 55, 32, (Color){255, 182, 193, 255});
 
         int cx = (LARGURA_JANELA - 600) / 2;
-        int cy = 140;
+        int cy = 120;
         int sx = cx + 80;
         int bx = (LARGURA_JANELA - 200) / 2;
 
-        DrawRectangle(cx, cy, 600, 360, (Color){45, 32, 50, 255});
-        DrawRectangleLines(cx, cy, 600, 360, (Color){200, 160, 210, 255});
+        DrawRectangle(cx, cy, 600, 435, (Color){45, 32, 50, 255});
+        DrawRectangleLines(cx, cy, 600, 435, (Color){200, 160, 210, 255});
 
-        desenharTexto(jogo.fonteJogo, "Volume da Música", sx, cy + 40, 20, WHITE);
+        desenharTexto(jogo.fonteJogo, "Volume da Música (Menu):", sx, cy + 40, 20, WHITE);
         DrawRectangle(sx, cy + 75, 340, 22, (Color){70, 55, 80, 255});
         DrawRectangle(sx, cy + 75, (int)(340.0f * jogo.volumeMusica), 22, (Color){255, 182, 193, 255});
         DrawRectangleLines(sx, cy + 75, 340, 22, WHITE);
         DrawCircle(sx + (int)(340.0f * jogo.volumeMusica), cy + 86, 12, (Color){255, 220, 235, 255});
         desenharTexto(jogo.fonteJogo, TextFormat("%d%%", (int)(jogo.volumeMusica * 100.0f + 0.5f)), sx + 355, cy + 76, 19, (Color){255, 240, 180, 255});
 
-        desenharTexto(jogo.fonteJogo, "Volume dos Efeitos:", sx, cy + 140, 20, WHITE);
+        desenharTexto(jogo.fonteJogo, "Volume da Música (Fases):", sx, cy + 140, 20, WHITE);
         DrawRectangle(sx, cy + 175, 340, 22, (Color){70, 55, 80, 255});
-        DrawRectangle(sx, cy + 175, (int)(340.0f * jogo.volumeEfeitos), 22, (Color){160, 200, 255, 255});
+        DrawRectangle(sx, cy + 175, (int)(340.0f * jogo.volumeMusicaFase), 22, (Color){170, 235, 190, 255});
         DrawRectangleLines(sx, cy + 175, 340, 22, WHITE);
-        DrawCircle(sx + (int)(340.0f * jogo.volumeEfeitos), cy + 186, 12, (Color){220, 235, 255, 255});
-        desenharTexto(jogo.fonteJogo, TextFormat("%d%%", (int)(jogo.volumeEfeitos * 100.0f + 0.5f)), sx + 355, cy + 176, 19, (Color){255, 240, 180, 255});
+        DrawCircle(sx + (int)(340.0f * jogo.volumeMusicaFase), cy + 186, 12, (Color){220, 255, 230, 255});
+        desenharTexto(jogo.fonteJogo, TextFormat("%d%%", (int)(jogo.volumeMusicaFase * 100.0f + 0.5f)), sx + 355, cy + 176, 19, (Color){255, 240, 180, 255});
 
-        DrawRectangle(bx, cy + 290, 200, 42, (Color){110, 150, 200, 255});
-        DrawRectangleLines(bx, cy + 290, 200, 42, (Color){220, 235, 250, 255});
+        desenharTexto(jogo.fonteJogo, "Volume dos Efeitos:", sx, cy + 240, 20, WHITE);
+        DrawRectangle(sx, cy + 275, 340, 22, (Color){70, 55, 80, 255});
+        DrawRectangle(sx, cy + 275, (int)(340.0f * jogo.volumeEfeitos), 22, (Color){160, 200, 255, 255});
+        DrawRectangleLines(sx, cy + 275, 340, 22, WHITE);
+        DrawCircle(sx + (int)(340.0f * jogo.volumeEfeitos), cy + 286, 12, (Color){220, 235, 255, 255});
+        desenharTexto(jogo.fonteJogo, TextFormat("%d%%", (int)(jogo.volumeEfeitos * 100.0f + 0.5f)), sx + 355, cy + 276, 19, (Color){255, 240, 180, 255});
+
+        DrawRectangle(bx, cy + 365, 200, 42, (Color){110, 150, 200, 255});
+        DrawRectangleLines(bx, cy + 365, 200, 42, (Color){220, 235, 250, 255});
         int tVoltar = medirTexto(jogo.fonteJogo, "VOLTAR", 19);
-        desenharTexto(jogo.fonteJogo, "VOLTAR", bx + (200 - tVoltar) / 2, cy + 301, 19, WHITE);
+        desenharTexto(jogo.fonteJogo, "VOLTAR", bx + (200 - tVoltar) / 2, cy + 376, 19, WHITE);
         return;
     }
 
