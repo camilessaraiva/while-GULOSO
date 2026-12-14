@@ -205,7 +205,7 @@ void atualizarSentinelasEProjeteis(const Fase &fase, const Guloso &guloso, vecto
     timerSentinela += dt;
 
     if (timerSentinela >= 0.9f) {
-        timerSentinela = 0.0f;
+        bool atirou = false;
 
         for (int l = 0; l < LINHAS; l++) {
             for (int c = 0; c < COLUNAS; c++) {
@@ -218,6 +218,7 @@ void atualizarSentinelasEProjeteis(const Fase &fase, const Guloso &guloso, vecto
                         p.vy = 0.0f;
                         p.ativo = true;
                         projeteis.push_back(p);
+                        atirou = true;
                     } else if (c == guloso.coluna && abs(l - guloso.linha) <= 12) {
                         Projetil p;
                         p.x = c * TAM_CELULA + TAM_CELULA / 2.0f;
@@ -226,10 +227,13 @@ void atualizarSentinelasEProjeteis(const Fase &fase, const Guloso &guloso, vecto
                         p.vy = (guloso.linha > l) ? (11.0f * TAM_CELULA) : (-11.0f * TAM_CELULA);
                         p.ativo = true;
                         projeteis.push_back(p);
+                        atirou = true;
                     }
                 }
             }
         }
+
+        if (atirou) timerSentinela = 0.0f;
     }
 
     for (auto &p : projeteis) {
