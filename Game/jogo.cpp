@@ -549,17 +549,19 @@ void atualizarJogo(Jogo &jogo, float dt) {
     }
 
     if (jogo.estado == ESTADO_PERGUNTA_PRIMEIRA_VEZ) {
-        int bSimX = (LARGURA_JANELA - 340) / 2;
-        int bNaoX = bSimX + 200;
-        int by = 320;
+        int boxH = 400;
+        int cy = (ALTURA_JANELA - boxH) / 2;
+        int bSimX = (LARGURA_JANELA - 520) / 2;
+        int bNaoX = bSimX + 300;
+        int by = cy + 225;
 
         Vector2 mouse = GetMousePosition();
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bSimX, (float)by, 140, 50})) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bSimX, (float)by, 220, 72})) {
                 tocarClick(jogo);
                 jogo.indiceCutscene = 0;
                 jogo.estado = ESTADO_CUTSCENE;
-            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bNaoX, (float)by, 140, 50})) {
+            } else if (CheckCollisionPointRec(mouse, (Rectangle){(float)bNaoX, (float)by, 220, 72})) {
                 tocarClick(jogo);
                 iniciarFase(jogo, 1);
             }
@@ -1017,27 +1019,29 @@ void desenharJogo(const Jogo &jogo) {
 
     if (jogo.estado == ESTADO_PERGUNTA_PRIMEIRA_VEZ) {
         desenharFundoJogo(jogo);
-        int cx = (LARGURA_JANELA - 600) / 2;
-        int cy = 160;
-        int bSimX = (LARGURA_JANELA - 340) / 2;
-        int bNaoX = bSimX + 200;
-        int by = cy + 160;
+        int boxW = 860;
+        int boxH = 400;
+        int cx = (LARGURA_JANELA - boxW) / 2;
+        int cy = (ALTURA_JANELA - boxH) / 2;
+        int bSimX = (LARGURA_JANELA - 520) / 2;
+        int bNaoX = bSimX + 300;
+        int by = cy + 225;
 
-        DrawRectangle(cx, cy, 600, 280, (Color){50, 35, 55, 255});
-        DrawRectangleLines(cx, cy, 600, 280, (Color){255, 182, 193, 255});
+        DrawRectangle(cx, cy, boxW, boxH, (Color){50, 35, 55, 255});
+        DrawRectangleLines(cx, cy, boxW, boxH, (Color){255, 182, 193, 255});
 
-        int tw = medirTexto(jogo.fonteJogo, "Éa sua primeira vez jogando?", 28);
-        desenharTexto(jogo.fonteJogo, "É sua primeira vez jogando?", (LARGURA_JANELA - tw) / 2, cy + 60, 28, WHITE);
+        int tw = medirTexto(jogo.fonteJogo, "É sua primeira vez jogando?", 40);
+        desenharTexto(jogo.fonteJogo, "É sua primeira vez jogando?", (LARGURA_JANELA - tw) / 2, cy + 95, 40, WHITE);
 
-        DrawRectangle(bSimX, by, 140, 50, (Color){115, 185, 135, 255});
-        DrawRectangleLines(bSimX, by, 140, 50, (Color){220, 245, 230, 255});
-        int tSim = medirTexto(jogo.fonteJogo, "SIM!", 24);
-        desenharTexto(jogo.fonteJogo, "SIM!", bSimX + (140 - tSim) / 2, by + 12, 24, WHITE);
+        DrawRectangle(bSimX, by, 220, 72, (Color){115, 185, 135, 255});
+        DrawRectangleLines(bSimX, by, 220, 72, (Color){220, 245, 230, 255});
+        int tSim = medirTexto(jogo.fonteJogo, "SIM!", 32);
+        desenharTexto(jogo.fonteJogo, "SIM!", bSimX + (220 - tSim) / 2, by + 20, 32, WHITE);
 
-        DrawRectangle(bNaoX, by, 140, 50, (Color){215, 110, 110, 255});
-        DrawRectangleLines(bNaoX, by, 140, 50, (Color){255, 225, 225, 255});
-        int tNao = medirTexto(jogo.fonteJogo, "NÃO!", 24);
-        desenharTexto(jogo.fonteJogo, "NÃO!", bNaoX + (140 - tNao) / 2, by + 12, 24, WHITE);
+        DrawRectangle(bNaoX, by, 220, 72, (Color){215, 110, 110, 255});
+        DrawRectangleLines(bNaoX, by, 220, 72, (Color){255, 225, 225, 255});
+        int tNao = medirTexto(jogo.fonteJogo, "NÃO!", 32);
+        desenharTexto(jogo.fonteJogo, "NÃO!", bNaoX + (220 - tNao) / 2, by + 20, 32, WHITE);
         return;
     }
 
@@ -1056,8 +1060,8 @@ void desenharJogo(const Jogo &jogo) {
         DrawRectangleLines(cx, cy, boxW, boxH, (Color){200, 160, 210, 255});
 
         const char *tit = TextFormat("HISTÓRIA - PARTE %d DE %d", jogo.indiceCutscene + 1, jogo.totalCutscenes);
-        int titW = medirTexto(jogo.fonteJogo, tit, 24);
-        desenharTexto(jogo.fonteJogo, tit, (LARGURA_JANELA - titW) / 2, cy + 22, 24, (Color){255, 182, 193, 255});
+        int titW = medirTexto(jogo.fonteJogo, tit, 28);
+        desenharTexto(jogo.fonteJogo, tit, (LARGURA_JANELA - titW) / 2, cy + 20, 28, (Color){255, 182, 193, 255});
 
         if (jogo.indiceCutscene >= 0 && jogo.indiceCutscene < 7) {
             int imgW = 900;
@@ -1072,18 +1076,29 @@ void desenharJogo(const Jogo &jogo) {
             }
             DrawRectangleLines(imgX, imgY, imgW, imgH, (Color){200, 160, 210, 255});
         } else if (jogo.indiceCutscene == 7) {
-            desenharTexto(jogo.fonteJogo, "Você deve pegar todos os docinhos indicados por fase", cx + 70, cy + 160, 22, WHITE);
-            desenharTexto(jogo.fonteJogo, "para sobreviver e manter suas energias. O Guloso tem que", cx + 70, cy + 205, 22, WHITE);
-            desenharTexto(jogo.fonteJogo, "se alimentar constantemente dos docinhos pelo caminho.", cx + 70, cy + 250, 22, WHITE);
-            desenharTexto(jogo.fonteJogo, "Cuidado: se a fome zerar, ele perde uma de suas 3 vidas!", cx + 70, cy + 305, 22, (Color){255, 140, 140, 255});
+            int tam = 30;
+            const char *l1 = "Você deve pegar todos os docinhos indicados por fase";
+            const char *l2 = "para sobreviver e manter suas energias. O Guloso tem que";
+            const char *l3 = "se alimentar constantemente dos docinhos pelo caminho.";
+            const char *l4 = "Cuidado: se a fome zerar, ele perde uma de suas 3 vidas!";
+
+            desenharTexto(jogo.fonteJogo, l1, centerX - medirTexto(jogo.fonteJogo, l1, tam) / 2, cy + 275, tam, WHITE);
+            desenharTexto(jogo.fonteJogo, l2, centerX - medirTexto(jogo.fonteJogo, l2, tam) / 2, cy + 330, tam, WHITE);
+            desenharTexto(jogo.fonteJogo, l3, centerX - medirTexto(jogo.fonteJogo, l3, tam) / 2, cy + 385, tam, WHITE);
+            desenharTexto(jogo.fonteJogo, l4, centerX - medirTexto(jogo.fonteJogo, l4, tam) / 2, cy + 460, tam, (Color){255, 140, 140, 255});
         } else {
-            desenharTexto(jogo.fonteJogo, "A chave para escapar de cada setor é o raro DOCE DOURADO.", cx + 70, cy + 160, 22, WHITE);
-            desenharTexto(jogo.fonteJogo, "Colete a cota necessária de doces para fazê-lo  surgir,", cx + 70, cy + 205, 22, WHITE);
-            desenharTexto(jogo.fonteJogo, "pegue o Doce Dourado e corra para o portal da Saída (S)!", cx + 70, cy + 250, 22, WHITE);
+            int tam = 30;
+            const char *l1 = "A chave para escapar de cada setor é o raro DOCE DOURADO.";
+            const char *l2 = "Colete a cota necessária de doces para fazê-lo surgir,";
+            const char *l3 = "pegue o Doce Dourado e corra para o portal da Saída (S)!";
+
+            desenharTexto(jogo.fonteJogo, l1, centerX - medirTexto(jogo.fonteJogo, l1, tam) / 2, cy + 210, tam, WHITE);
+            desenharTexto(jogo.fonteJogo, l2, centerX - medirTexto(jogo.fonteJogo, l2, tam) / 2, cy + 265, tam, WHITE);
+            desenharTexto(jogo.fonteJogo, l3, centerX - medirTexto(jogo.fonteJogo, l3, tam) / 2, cy + 320, tam, WHITE);
             if (jogo.DoceDouradoSprite.id > 0) {
-                int doceTam = 120;
+                int doceTam = 150;
                 Rectangle origem = { 0.0f, 0.0f, (float)jogo.DoceDouradoSprite.width, (float)jogo.DoceDouradoSprite.height };
-                Rectangle destino = { (float)(centerX - doceTam / 2), (float)(cy + 340), (float)doceTam, (float)doceTam };
+                Rectangle destino = { (float)(centerX - doceTam / 2), (float)(cy + 410), (float)doceTam, (float)doceTam };
                 DrawTexturePro(jogo.DoceDouradoSprite, origem, destino, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
             }
         }
