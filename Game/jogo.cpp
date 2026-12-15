@@ -1074,6 +1074,27 @@ void desenharJogo(const Jogo &jogo) {
                 Rectangle destino = { (float)imgX, (float)imgY, (float)imgW, (float)imgH };
                 DrawTexturePro(tex, origem, destino, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
             }
+            if (jogo.indiceCutscene == 3) {
+                string nomeCarta = jogo.nomeJogador;
+                size_t ini = nomeCarta.find_first_not_of(' ');
+                size_t fim = nomeCarta.find_last_not_of(' ');
+                if (ini == string::npos) {
+                    nomeCarta = "Jogador";
+                } else {
+                    nomeCarta = nomeCarta.substr(ini, fim - ini + 1);
+                }
+                string saudacaoCarta = nomeCarta + ",";
+
+                int larguraMaxCarta = 255;
+                int tamNome = 34;
+                while (tamNome > 10 && medirTexto(jogo.fonteJogo, saudacaoCarta.c_str(), tamNome) > larguraMaxCarta) {
+                    tamNome--;
+                }
+
+                int nomeX = imgX + 310;
+                int nomeY = imgY + 183 - tamNome / 2;
+                desenharTexto(jogo.fonteJogo, saudacaoCarta.c_str(), nomeX, nomeY, tamNome, (Color){15, 15, 15, 255});
+            }
             DrawRectangleLines(imgX, imgY, imgW, imgH, (Color){200, 160, 210, 255});
         } else if (jogo.indiceCutscene == 7) {
             int tam = 30;
