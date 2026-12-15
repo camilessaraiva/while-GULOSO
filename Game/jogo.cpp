@@ -642,11 +642,11 @@ void atualizarJogo(Jogo &jogo, float dt) {
             return;
         }
 
-        int bx = (LARGURA_JANELA - 200) / 2;
-        int by = 530;
+        int bx = (LARGURA_JANELA - 260) / 2;
+        int by = 120 + 650 + 45;
         Vector2 mouse = GetMousePosition();
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 200, 40})) {
+            if (CheckCollisionPointRec(mouse, (Rectangle){(float)bx, (float)by, 260.0f, 54.0f})) {
                 tocarClick(jogo);
                 jogo.estado = ESTADO_MENU;
             }
@@ -1176,44 +1176,44 @@ void desenharJogo(const Jogo &jogo) {
 
     if (jogo.estado == ESTADO_RANKING) {
         desenharFundoJogo(jogo);
-        int titW = medirTexto(jogo.fonteJogo, "RANKING DE JOGADORES", 28);
-        desenharTexto(jogo.fonteJogo, "RANKING DE JOGADORES", (LARGURA_JANELA - titW) / 2, 40, 28, (Color){255, 182, 193, 255});
+        int titW = medirTexto(jogo.fonteJogo, "RANKING DE JOGADORES", 42);
+        desenharTexto(jogo.fonteJogo, "RANKING DE JOGADORES", (LARGURA_JANELA - titW) / 2, 48, 42, (Color){255, 182, 193, 255});
 
         vector<Estatistica> ranking = obterRankingEstatisticas();
-        int cx = (LARGURA_JANELA - 900) / 2;
-        int cy = 85;
-        int bx = (LARGURA_JANELA - 200) / 2;
-        int by = 530;
+        int boxW = 1180;
+        int boxH = 650;
+        int cx = (LARGURA_JANELA - boxW) / 2;
+        int cy = 120;
+        int bx = (LARGURA_JANELA - 260) / 2;
+        int by = cy + boxH + 45;
 
-        DrawRectangle(cx, cy, 900, 420, (Color){40, 30, 45, 255});
-        DrawRectangleLines(cx, cy, 900, 420, (Color){160, 120, 150, 255});
+        DrawRectangle(cx, cy, boxW, boxH, (Color){40, 30, 45, 255});
+        DrawRectangleLines(cx, cy, boxW, boxH, (Color){160, 120, 150, 255});
 
-        desenharTexto(jogo.fonteJogo, "POS", cx + 30, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "NOME", cx + 110, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "PARTIDAS", cx + 350, cy + 20, 16, (Color){255, 182, 193, 255});
-        desenharTexto(jogo.fonteJogo, "VITÓRIAS", cx + 490, cy + 20, 16, (Color){140, 235, 160, 255});
-        desenharTexto(jogo.fonteJogo, "DERROTAS", cx + 630, cy + 20, 16, (Color){255, 130, 130, 255});
-        desenharTexto(jogo.fonteJogo, "MAIOR PTS", cx + 780, cy + 20, 16, (Color){255, 240, 180, 255});
-       
+        desenharTexto(jogo.fonteJogo, "POS", cx + 40, cy + 26, 22, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "NOME", cx + 145, cy + 26, 22, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "PARTIDAS", cx + 490, cy + 26, 22, (Color){255, 182, 193, 255});
+        desenharTexto(jogo.fonteJogo, "VITÓRIAS", cx + 670, cy + 26, 22, (Color){140, 235, 160, 255});
+        desenharTexto(jogo.fonteJogo, "DERROTAS", cx + 850, cy + 26, 22, (Color){255, 130, 130, 255});
+        desenharTexto(jogo.fonteJogo, "MAIOR PTS", cx + 1020, cy + 26, 22, (Color){255, 240, 180, 255});
 
-        DrawLine(cx + 20, cy + 45, cx + 870, cy + 45, (Color){120, 90, 110, 255});
+        DrawLine(cx + 25, cy + 62, cx + boxW - 25, cy + 62, (Color){120, 90, 110, 255});
 
         int maxItens = min((int)ranking.size(), 10);
         for (int i = 0; i < maxItens; i++) {
-            int y = cy + 60 + i * 32;
-            desenharTexto(jogo.fonteJogo, TextFormat("%d.", i + 1), cx + 30, y, 16, WHITE);
-            desenharTexto(jogo.fonteJogo, ranking[i].nome, cx + 110, y, 16, WHITE);
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].partidasJogadas), cx + 350, y, 16, WHITE);
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].vitorias), cx + 490, y, 16, (Color){140, 235, 160, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].derrotas), cx + 630, y, 16, (Color){255, 130, 130, 255});
-            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].maiorPontuacao), cx + 780, y, 16, (Color){255, 240, 180, 255});
-            
+            int y = cy + 84 + i * 52;
+            desenharTexto(jogo.fonteJogo, TextFormat("%d.", i + 1), cx + 40, y, 22, WHITE);
+            desenharTexto(jogo.fonteJogo, ranking[i].nome, cx + 145, y, 22, WHITE);
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].partidasJogadas), cx + 490, y, 22, WHITE);
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].vitorias), cx + 670, y, 22, (Color){140, 235, 160, 255});
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].derrotas), cx + 850, y, 22, (Color){255, 130, 130, 255});
+            desenharTexto(jogo.fonteJogo, TextFormat("%d", ranking[i].maiorPontuacao), cx + 1020, y, 22, (Color){255, 240, 180, 255});
         }
 
-        DrawRectangle(bx, by, 200, 40, (Color){110, 150, 200, 255});
-        DrawRectangleLines(bx, by, 200, 40, (Color){220, 235, 250, 255});
-        int tVoltar = medirTexto(jogo.fonteJogo, "VOLTAR", 18);
-        desenharTexto(jogo.fonteJogo, "VOLTAR", bx + (200 - tVoltar) / 2, by + 10, 18, WHITE);
+        DrawRectangle(bx, by, 260, 54, (Color){110, 150, 200, 255});
+        DrawRectangleLines(bx, by, 260, 54, (Color){220, 235, 250, 255});
+        int tVoltar = medirTexto(jogo.fonteJogo, "VOLTAR", 24);
+        desenharTexto(jogo.fonteJogo, "VOLTAR", bx + (260 - tVoltar) / 2, by + 15, 24, WHITE);
         return;
     }
 
