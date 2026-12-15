@@ -95,6 +95,7 @@ sudo dnf install @development-tools git raylib-devel
 2. Ao abrir o **Ubuntu**, crie seu usuário e senha (no Linux a senha não aparece enquanto você digita).
 3. Dentro do terminal do Ubuntu, instale as dependências e compile a Raylib:
    ```bash
+   cd ~
    sudo apt update && sudo apt install -y build-essential git cmake pkg-config libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl-dev libxcursor-dev libxinerama-dev
    git clone --depth 1 https://github.com/raysan5/raylib.git
    cd raylib
@@ -105,7 +106,7 @@ sudo dnf install @development-tools git raylib-devel
    cd ~ && rm -rf raylib
    ```
 4. Siga os passos **2** e **3** abaixo dentro do mesmo terminal do Ubuntu — a janela do jogo abrirá diretamente no Windows.  
-   *(Nas próximas vezes, basta abrir o **Ubuntu** pelo Menu Iniciar e rodar `cd while-GULOSO && make run`.)*
+   *(Nas próximas vezes, basta abrir o **Ubuntu** pelo Menu Iniciar e rodar `cd ~/while-GULOSO && make run`.)*
 
 ---
 
