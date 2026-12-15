@@ -84,14 +84,28 @@ sudo pacman -S base-devel git raylib
 sudo dnf install @development-tools git raylib-devel
 ```
 
-#### No Windows (via MSYS2):
-1. Baixe e instale o [MSYS2](https://www.msys2.org/).
-2. Abra o terminal **MSYS2 UCRT64** (procure por `MSYS2 UCRT64` no Menu Iniciar).
-3. Instale as dependências executando:
-```bash
-pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-raylib
-```
-4. Execute os passos 2 e 3 abaixo **dentro desse mesmo terminal MSYS2 UCRT64**.
+#### No Windows 11 (via WSL / Ubuntu):
+> Recomendado para evitar bloqueios do Controle Inteligente de Aplicativos do Windows.
+
+1. Abra o **PowerShell** ou **CMD como Administrador** e instale o WSL com Ubuntu:
+   ```powershell
+   wsl --install
+   ```
+   Reinicie o computador após concluir. *(Se o Ubuntu não abrir sozinho após reiniciar, rode `wsl --install -d Ubuntu` ou `wsl --install -d Ubuntu --web-download`.)*
+2. Ao abrir o **Ubuntu**, crie seu usuário e senha (no Linux a senha não aparece enquanto você digita).
+3. Dentro do terminal do Ubuntu, instale as dependências e compile a Raylib:
+   ```bash
+   sudo apt update && sudo apt install -y build-essential git cmake pkg-config libasound2-dev libx11-dev libxrandr-dev libxi-dev libgl-dev libxcursor-dev libxinerama-dev
+   git clone --depth 1 https://github.com/raysan5/raylib.git
+   cd raylib
+   cmake -B build -DBUILD_SHARED_LIBS=ON -DBUILD_EXAMPLES=OFF
+   cmake --build build -j$(nproc)
+   sudo cmake --install build
+   sudo ldconfig
+   cd ~ && rm -rf raylib
+   ```
+4. Siga os passos **2** e **3** abaixo dentro do mesmo terminal do Ubuntu — a janela do jogo abrirá diretamente no Windows.  
+   *(Nas próximas vezes, basta abrir o **Ubuntu** pelo Menu Iniciar e rodar `cd while-GULOSO && make run`.)*
 
 ---
 
@@ -114,8 +128,7 @@ make run
 Ou, se preferir compilar e rodar manualmente:
 ```bash
 make
-./build/while_guloso      # Linux
-./build/while_guloso.exe  # Windows (MSYS2)
+./build/while_guloso
 ```
 
 Para limpar os arquivos de build gerados:
