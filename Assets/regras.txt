@@ -1,0 +1,52 @@
+WHILE (GULOSO) - ROTEIRO E REGRAS DO JOGO
+
+1. OBJETIVO E ROTEIRO
+O mundo dos doces saiu do controle! Controle o Gulosity em um
+labirinto (30x40), colete a meta de doces de cada fase para
+liberar o Doce Dourado e corra até o portal de Saída (S)
+antes que o tempo de 5 minutos acabe.
+
+2. CONTROLES
+- Setas ou W, A, S, D: movimentam o Gulosity em um mapa
+- ESC: pausa a partida ou volta ao menu
+
+3. VIDAS, FOME E TEMPO
+- Você começa com 3 vidas e 100% de fome (energia).
+- A fome diminui naturalmente com o tempo (-1,8% por segundo).
+- Se a fome zerar, você perde 1 vida e a fome volta a 100%.
+- Cada fase dura 5 minutos (300s). Se o tempo zerar, perde
+  1 vida e recomeça a posição na fase.
+- Ao perder 1 vida, o Gulosity fica invulnerável por 1,6s.
+
+4. PONTUAÇÃO E RARIDADE DOS DOCES
+- Bala: +2 pts | +5% de fome (45% de chance)
+- Chocolate: +5 pts | +10% de fome (25% de chance)
+- Rosquinha: +10 pts | +15% de fome (15% de chance)
+- Jujuba: +25 pts | +25% de fome (10% de chance)
+- Pirulito: +50 pts | +50% de fome (5% de chance)
+- Doce Dourado: +100 pts | 100% de fome e destranca a Saída!
+
+5. PISOS E OBSTÁCULOS
+- Parede: bloqueia totalmente a passagem.
+- Piso de Caramelo: deixa o Gulosity mais lento e drena a fome
+  progressivamente mais rápido (de 6% até 20% por segundo).
+- Piso de Gelo: faz o Gulosity deslizar +2 casas na direção.
+- Bolo (Estação de Energia): recupera 100% da fome (uso único).
+- Porta Temporizada: abre e fecha a cada 4 segundos.
+
+6. INIMIGOS (DOCES MALVADOS) - TIRAM 1 VIDA AO ATINGIR
+- Cupcake do Mal (Patrulheiro): anda em vaivém pelo corredor.
+- Rocambole do Mal (Perseguidor): detecta você a até 11 casas
+  e persegue desviando das paredes.
+- Sorvete Sentinela: dispara projéteis de gelo na mesma linha
+  ou coluna (alcance de 12 casas, a cada 0,9s).
+
+7. PROGRESSÃO DAS 3 FASES
+- Fase 1 (Meta: 15 doces): Paredes, Caramelo, Gelo e Bolos.
+- Fase 2 (Meta: 22 doces): Cupcakes do Mal e Portas Temporizadas.
+- Fase 3 (Meta: 30 doces): Rocamboles Perseguidores e Sorvetes
+  Sentinelas. Concluir a Fase 3 garante a Vitória!
+
+8. RANKING E ESTATÍSTICAS
+Todas as partidas, vitórias, derrotas e recordes são salvos
+automaticamente no arquivo binário estatisticas.dat.
