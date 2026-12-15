@@ -142,3 +142,4 @@ make clean
 Projeto acadêmico desenvolvido por **Camile Saraiva**, **Hayllane Damasceno** e **Luiza Abbehusen**.
 
 - **Artes do jogo:** Luiza Abbehusen
+- **Música das fases:** Camile Saraiva
